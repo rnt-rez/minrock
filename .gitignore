@@ -27,6 +27,11 @@ Thumbs.db
 *.sln
 *.sw?
 
+# Obsidian local workspace & cache
+**/.obsidian/workspace-mobile.json
+**/.obsidian/cache/
+**/.obsidian/backups/
+
 # Internal Fleet Harness & Process Logs (Strictly Local)
 PROGRESS.md
 AGENTS.md

@@ -8,7 +8,7 @@ if (platform() === 'win32') {
       'if (-not $cert) {',
       '  $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=LocalDev" -CertStoreLocation Cert:\\CurrentUser\\My',
       '}',
-      'Get-ChildItem -Path node_modules -Filter *.node -Recurse -ErrorAction SilentlyContinue | ForEach-Object {',
+      'Get-ChildItem -Path @("node_modules/@astrojs", "node_modules/@rollup", "node_modules/esbuild", "node_modules/lightningcss*") -Filter *.node -Recurse -ErrorAction SilentlyContinue | ForEach-Object {',
       '  Set-AuthenticodeSignature -Certificate $cert -FilePath $_.FullName | Out-Null',
       '}'
     ].join('\r\n');

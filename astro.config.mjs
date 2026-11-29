@@ -33,6 +33,6 @@ export default defineConfig({
         ignored: ['**/.obsidian/**', '**/_bases/**', '**/bases/**', '**/_home/**', '**/home/**', '**/_base/**', '**/base/**']
       }
     },
-    assetsInclude: ['**/*.base', '**/.obsidian/**', '**/_bases/**']
+    assetsInclude: ['**/*.base', '**/_bases/**']
   }
 });

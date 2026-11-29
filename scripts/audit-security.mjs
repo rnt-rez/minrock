@@ -5,23 +5,31 @@ import path from 'node:path';
  * DevSecOps Sentinel security auditor for source files, compiled dist/ assets,
  * Cloudflare edge headers in public/_headers, and lockfile integrity.
  */
-function walk(dir, exts = ['.astro', '.ts', '.js', '.mjs', '.md', '.json']) {
+function walk(dir, exts = ['.astro', '.ts', '.js', '.mjs', '.md', '.json', '.sh']) {
   let results = [];
   if (!fs.existsSync(dir)) return results;
   for (const file of fs.readdirSync(dir)) {
-    if (file === 'node_modules' || file === '.git' || file === '.astro' || file === '.obsidian') continue;
+    if (file === 'node_modules' || file === '.git' || file === '.astro' || file === 'cache' || file === 'backups') continue;
     const full = path.join(dir, file);
+    const inObsidian = full.split(path.sep).includes('.obsidian');
+    if (inObsidian && (file === 'main.js' || file === 'workspace.json' || file === 'workspace-mobile.json')) {
+      continue;
+    }
     const stat = fs.statSync(full);
     if (stat.isDirectory()) {
       results = results.concat(walk(full, exts));
-    } else if (exts.some(ext => file.endsWith(ext))) {
+    } else if (exts.some(ext => file.endsWith(ext)) || file === '_headers') {
       results.push(full);
     }
   }
   return results;
 }
 
-const srcFiles = walk('src');
+const srcFiles = [
+  ...walk('src'),
+  ...walk('scripts', ['.mjs', '.js']),
+  ...walk('public', ['.js', '.json', '.txt', '.xml', '.svg', '.webmanifest']),
+];
 const distFiles = walk('dist', ['.html', '.js']);
 const distHtmlFiles = distFiles.filter(f => f.endsWith('.html'));
 const distJsFiles = distFiles.filter(f => f.endsWith('.js'));
@@ -33,10 +41,11 @@ const findings = [];
 const secretPatterns = [
   { name: 'Private Key', regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
   { name: 'GitHub Personal Token', regex: /ghp_[0-9a-zA-Z]{36}/ },
+  { name: 'GitHub Fine-Grained / OAuth Token', regex: /(?:github_pat_[0-9a-zA-Z_]{22,}|gh[ousr]_[0-9a-zA-Z]{36})/ },
   { name: 'Google API Key', regex: /AIzaSy[0-9a-zA-Z_-]{33}/ },
   { name: 'OpenAI API Key', regex: /sk-[a-zA-Z0-9]{20,}/ },
   { name: 'AWS Access Key', regex: /AKIA[0-9A-Z]{16}/ },
-  { name: 'Generic Password String', regex: /(api_key|secret_key|password)\s*[:=]\s*["'][^"']{8,}["']/i },
+  { name: 'Generic Password String', regex: /(api_key|secret_key|password|client_secret)\s*[:=]\s*["'][^"']{8,}["']/i },
   { name: 'Local OS Path Leak', regex: /(?:C:\\Users\\|\/Users\/[A-Za-z0-9._-]+|\/home\/[A-Za-z0-9._-]+)/i },
 ];
 
