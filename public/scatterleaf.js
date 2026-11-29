@@ -3354,8 +3354,28 @@ const Te = /* @__PURE__ */ new Set([
 function Y(f) {
   return String(f).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
+const De = {
+  nbsp: " ",
+  mdash: "—",
+  ndash: "–",
+  hellip: "…",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  laquo: "«",
+  raquo: "»",
+  copy: "©",
+  reg: "®",
+  trade: "™",
+  times: "×",
+  middot: "·",
+  bull: "•",
+  rarr: "→",
+  larr: "←"
+};
 function de(f) {
-  return f.replace(/&quot;/gi, '"').replace(/&#0*39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&#(\d+);/g, (d, e) => {
+  return f.replace(/&quot;/gi, '"').replace(/&#0*39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&([a-z]{2,6});/g, (d, e) => De[e] ?? d).replace(/&#(\d+);/g, (d, e) => {
     const t = Number(e);
     return Number.isInteger(t) && t > 0 && t <= 1114111 ? String.fromCodePoint(t) : "";
   }).replace(/&#x([0-9a-f]+);/gi, (d, e) => {
@@ -3378,11 +3398,11 @@ function Ae(f) {
   const d = f.trim().toLowerCase();
   return /^[a-z0-9_+-]{1,32}$/.test(d) ? d : "code";
 }
-function De(f) {
+function Ne(f) {
   const d = de(f).replace(/[\u0000-\u0020]+/g, "").trim();
   return /^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i.test(d);
 }
-function Ne(f) {
+function Fe(f) {
   const d = {}, e = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   let t;
   for (; (t = e.exec(f)) !== null; ) {
@@ -3391,7 +3411,7 @@ function Ne(f) {
   }
   return d;
 }
-function Fe(f, d) {
+function Ge(f, d) {
   const e = [], t = d.class;
   typeof t == "string" && /^[a-zA-Z0-9_+\-\s]{1,160}$/.test(t.trim()) && e.push(`class="${Y(t.trim())}"`);
   const o = d.lang;
@@ -3407,11 +3427,11 @@ function Fe(f, d) {
   }
   if (f === "a") {
     const s = d.href;
-    typeof s == "string" && De(s) && e.push(`href="${Y(s.trim())}"`), e.push('target="_blank"', 'rel="noopener noreferrer"');
+    typeof s == "string" && Ne(s) && e.push(`href="${Y(s.trim())}"`), e.push('target="_blank"', 'rel="noopener noreferrer"');
   }
   return e.length > 0 ? " " + e.join(" ") : "";
 }
-function Ge(f, d) {
+function qe(f, d) {
   if (!f || typeof f != "string") return "";
   const e = [], t = [];
   let o = 0;
@@ -3473,7 +3493,7 @@ function Ge(f, d) {
     }
     if (!Te.has(g))
       continue;
-    const $ = u.slice(L[0].length).replace(/\/\s*$/, ""), x = Ne($);
+    const $ = u.slice(L[0].length).replace(/\/\s*$/, ""), x = Fe($);
     if (g === "img") {
       const w = typeof x.src == "string" ? x.src.trim() : "", b = /^https:\/\//i.test(w) ? w : "", A = b ? d ? d(b) : { safe: !0 } : { safe: !1 };
       if (!b || !A.safe) {
@@ -3484,21 +3504,21 @@ function Ge(f, d) {
       typeof x.alt == "string" && R.push(`alt="${Y(x.alt)}"`), typeof x.title == "string" && x.title.trim() && R.push(`title="${Y(x.title)}"`), typeof x["data-canonical-src"] == "string" && /^https:\/\//i.test(x["data-canonical-src"].trim()) && R.push(`data-canonical-src="${Y(x["data-canonical-src"].trim())}"`), R.push('loading="lazy"'), e.push(`<img ${R.join(" ")} />`);
       continue;
     }
-    const E = Fe(g, x);
+    const E = Ge(g, x);
     Me.has(g) ? e.push(`<${g}${E} />`) : (e.push(`<${g}${E}>`), t.push(g));
   }
   for (; t.length > 0; )
     e.push(`</${t.pop()}>`);
   return e.join("");
 }
-const Ie = "scatterleaf_skin_tone", qe = [
+const Ie = "scatterleaf_skin_tone", We = [
   { id: "default", namePt: "Padrão (Amarelo)", nameEn: "Default (Yellow)", modifier: "", swatch: "🟡" },
   { id: "light", namePt: "Tom Claro", nameEn: "Light Skin Tone", modifier: "🏻", swatch: "🏻" },
   { id: "medium-light", namePt: "Tom Médio-Claro", nameEn: "Medium-Light Skin Tone", modifier: "🏼", swatch: "🏼" },
   { id: "medium", namePt: "Tom Médio", nameEn: "Medium Skin Tone", modifier: "🏽", swatch: "🏽" },
   { id: "medium-dark", namePt: "Tom Médio-Escuro", nameEn: "Medium-Dark Skin Tone", modifier: "🏾", swatch: "🏾" },
   { id: "dark", namePt: "Tom Escuro", nameEn: "Dark Skin Tone", modifier: "🏿", swatch: "🏿" }
-], We = /* @__PURE__ */ new Set([
+], Ye = /* @__PURE__ */ new Set([
   "👍",
   "👎",
   "👏",
@@ -3547,14 +3567,14 @@ function pe(f, d) {
   }
   return f.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\uFE0F/g, "") + d;
 }
-const Ye = [
+const Ke = [
   { symbol: "👍", namePt: "Gostei", nameEn: "Like" },
   { symbol: "❤️", namePt: "Amei", nameEn: "Love" },
   { symbol: "🚀", namePt: "Sensacional", nameEn: "Rocket" },
   { symbol: "🎉", namePt: "Parabéns", nameEn: "Celebrate" },
   { symbol: "😄", namePt: "Divertido", nameEn: "Laugh" },
   { symbol: "👀", namePt: "De olho", nameEn: "Eyes" }
-], Ke = [
+], Qe = [
   { id: "typescript", name: "TypeScript" },
   { id: "javascript", name: "JavaScript" },
   { id: "python", name: "Python" },
@@ -3581,14 +3601,14 @@ function Re(f, d) {
   } catch {
   }
 }
-function Qe(f) {
+function Ze(f) {
   try {
     const d = ge().filter((e) => e.url !== f);
     localStorage.setItem(ue, JSON.stringify(d));
   } catch {
   }
 }
-function Ze() {
+function Je() {
   try {
     localStorage.removeItem(ue);
   } catch {
@@ -3610,20 +3630,20 @@ function Pe(f, d) {
   } catch {
   }
 }
-function Je(f) {
+function Ve(f) {
   try {
     const d = me().filter((e) => e.url !== f);
     localStorage.setItem(be, JSON.stringify(d));
   } catch {
   }
 }
-function Ve() {
+function Xe() {
   try {
     localStorage.removeItem(be);
   } catch {
   }
 }
-const Xe = [
+const et = [
   "pornhub.com",
   "xvideos.com",
   "xnxx.com",
@@ -3652,7 +3672,7 @@ const Xe = [
   "bestgore.fun",
   "kaotic.com",
   "motherless.com"
-], et = [
+], tt = [
   "porn",
   "xxx",
   "hentai",
@@ -3693,13 +3713,13 @@ function V(f) {
     return { safe: !1, reason: "Formato de URL inválido." };
   }
   const t = e.hostname.toLowerCase(), o = e.pathname.toLowerCase(), r = e.search.toLowerCase(), s = t + o + r;
-  for (const i of Xe)
+  for (const i of et)
     if (t === i || t.endsWith("." + i))
       return {
         safe: !1,
         reason: "Domínio bloqueado pelo filtro de conteúdo sensível / adulto."
       };
-  for (const i of et)
+  for (const i of tt)
     if (new RegExp(`(^|[-_/.?&=])${i}([-_/.?&=]|$)`, "i").test(s))
       return {
         safe: !1,
@@ -3707,9 +3727,9 @@ function V(f) {
       };
   return { safe: !0 };
 }
-const tt = typeof HTMLElement < "u" ? HTMLElement : class {
+const ot = typeof HTMLElement < "u" ? HTMLElement : class {
 };
-class ot extends tt {
+class st extends ot {
   constructor() {
     super();
     h(this, "_repo", "");
@@ -5279,7 +5299,7 @@ Do you want to simulate a local test login (@demo-reader)?`
       <div class="sl-code-picker-popover" role="menu" aria-label="${t}">
         <div class="sl-code-picker-title">${t}</div>
         <div class="sl-code-lang-grid">
-          ${Ke.map(
+          ${Qe.map(
       (o) => `
             <button type="button" class="sl-code-lang-btn" data-lang="${o.id}" role="menuitem" title="${o.name}">
               <span class="sl-code-lang-name">${o.name}</span>
@@ -5569,7 +5589,7 @@ ${i}
               <span style="font-size: 0.68rem; opacity: 0.85;">💾 ${this.currentLang === "pt" ? "Salvo no navegador" : "Saved in browser"}</span>
             </div>
             <div class="sl-skin-tone-options">
-              ${qe.map((i) => {
+              ${We.map((i) => {
       const a = pe("👊", i.modifier), l = this._selectedSkinTone === i.modifier || this._selectedSkinTone === "default" && i.modifier === "", n = this.currentLang === "pt" ? i.namePt : i.nameEn;
       return `
                   <button type="button" class="sl-tone-btn ${l ? "sl-tone-selected" : ""}" data-tone-mod="${i.modifier || "default"}" title="${n}">
@@ -5588,7 +5608,7 @@ ${i}
               <span class="sl-emoji-category-title">${i.name}</span>
               <div class="sl-emoji-grid">
                 ${i.emojis.map((a) => {
-        const l = We.has(a), n = l ? pe(a, this._selectedSkinTone) : a;
+        const l = Ye.has(a), n = l ? pe(a, this._selectedSkinTone) : a;
         return `
                       <button type="button" class="sl-emoji-item" data-emoji="${n}" data-base-emoji="${a}" data-toneable="${l ? "true" : "false"}" title="${n}">
                         ${n}
@@ -5955,7 +5975,7 @@ ${i}
           </div>
         ` : `
           <div class="sl-card-body" part="card-body">
-            ${e.isShowingTranslation ? this.parseMarkdown(I) : e.bodyHtml ? Ge(e.bodyHtml, V) : this.parseMarkdown(I)}
+            ${e.isShowingTranslation ? this.parseMarkdown(I) : e.bodyHtml ? qe(e.bodyHtml, V) : this.parseMarkdown(I)}
           </div>
         `}
 
@@ -5972,7 +5992,7 @@ ${i}
 
               <!-- Popover Flutuante com 6 Emojis Animados -->
               <div class="sl-reaction-popover" role="toolbar" aria-label="Reações">
-                ${Ye.map((z) => {
+                ${Ke.map((z) => {
       var m;
       const J = this.currentLang === "pt" ? z.namePt : z.nameEn;
       return `
@@ -6219,7 +6239,7 @@ ${i}
         y.addEventListener("click", (T) => {
           T.stopPropagation();
           const P = y.getAttribute("data-url") || "";
-          P && (Qe(P), ge().length === 0 && (this._isManagingRecentGifs = !1), this.render());
+          P && (Ze(P), ge().length === 0 && (this._isManagingRecentGifs = !1), this.render());
         });
       });
       const ie = this.shadowRoot.getElementById("btn-clear-recent-gifs");
@@ -6228,7 +6248,7 @@ ${i}
       });
       const ne = this.shadowRoot.getElementById("btn-confirm-clear-gifs-yes");
       ne && ne.addEventListener("click", (y) => {
-        y.stopPropagation(), Ze(), this._isConfirmingClearGifs = !1, this._isManagingRecentGifs = !1, this.render();
+        y.stopPropagation(), Je(), this._isConfirmingClearGifs = !1, this._isManagingRecentGifs = !1, this.render();
       });
       const le = this.shadowRoot.getElementById("btn-confirm-clear-gifs-no");
       le && le.addEventListener("click", (y) => {
@@ -6321,7 +6341,7 @@ ${i}
         y.addEventListener("click", (T) => {
           T.stopPropagation();
           const P = y.getAttribute("data-url") || "";
-          P && (Je(P), me().length === 0 && (this._isManagingRecentImages = !1), this.render());
+          P && (Ve(P), me().length === 0 && (this._isManagingRecentImages = !1), this.render());
         });
       });
       const ie = this.shadowRoot.getElementById("btn-clear-recent-images");
@@ -6330,7 +6350,7 @@ ${i}
       });
       const ne = this.shadowRoot.getElementById("btn-confirm-clear-images-yes");
       ne && ne.addEventListener("click", (y) => {
-        y.stopPropagation(), Ve(), this._isConfirmingClearImages = !1, this._isManagingRecentImages = !1, this.render();
+        y.stopPropagation(), Xe(), this._isConfirmingClearImages = !1, this._isManagingRecentImages = !1, this.render();
       });
       const le = this.shadowRoot.getElementById("btn-confirm-clear-images-no");
       le && le.addEventListener("click", (y) => {
@@ -7051,11 +7071,11 @@ ${s}` : s;
       }
   }
 }
-typeof window < "u" && !customElements.get("scatter-leaf") && customElements.define("scatter-leaf", ot);
+typeof window < "u" && !customElements.get("scatter-leaf") && customElements.define("scatter-leaf", st);
 export {
-  ot as ScatterLeaf,
+  st as ScatterLeaf,
   Y as escapeHtml,
-  Ge as sanitizeBodyHtml,
+  qe as sanitizeBodyHtml,
   Ae as sanitizeCodeLang,
   ee as sanitizeSafeHttpsUrl
 };
