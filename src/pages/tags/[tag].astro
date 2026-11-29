@@ -6,7 +6,7 @@ import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('blog', ({ data }) => !data.draft);
-  const allProjects = await getCollection('projects');
+  const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 
   const uniqueTags = [
     ...new Set([

@@ -10,7 +10,7 @@ const recentPosts = allPosts
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
-const allProjects = await getCollection('projects');
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const featuredProjects = allProjects
   .filter((p) => p.data.featured)
   .slice(0, 2);
