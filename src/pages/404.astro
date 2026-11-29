@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+
+const showSearch = siteConfig.features?.search !== false;
 ---
 
 <BaseLayout title="404 — Page Not Found" description="The page you are looking for does not exist.">
@@ -12,9 +15,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="not-found-actions">
       <a href="/" class="btn-primary">Return to Home</a>
       <a href="/blog" class="btn-secondary">Browse All Articles</a>
+      {showSearch && (
+        <button id="not-found-search-trigger" type="button" class="btn-secondary">
+          Search (Ctrl + K)
+        </button>
+      )}
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  function bindNotFoundSearch() {
+    const btn = document.getElementById('not-found-search-trigger');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      (window as Window & { openSearchModal?: () => void }).openSearchModal?.();
+    });
+  }
+
+  bindNotFoundSearch();
+  document.addEventListener('astro:after-swap', bindNotFoundSearch);
+</script>
 
 <style>
   .not-found-container {

@@ -310,8 +310,11 @@
       }
     }
 
+    const VALID_THEMES = new Set(['white', 'cream', 'slate', 'midnight', 'auto']);
+
     // Initialize UI on mount and ensure resolved effective theme (handles 'auto' cleanly)
-    const saved = localStorage.getItem('minrock_theme') || 'cream';
+    const rawSaved = localStorage.getItem('minrock_theme');
+    const saved = rawSaved && VALID_THEMES.has(rawSaved) ? rawSaved : 'cream';
     document.documentElement.setAttribute('data-theme', getEffectiveTheme(saved));
     updateThemeUI(saved);
 
@@ -366,7 +369,8 @@
 
     // Listen to OS theme changes if on auto
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      const current = localStorage.getItem('minrock_theme') || 'cream';
+      const rawCurrent = localStorage.getItem('minrock_theme');
+      const current = rawCurrent && VALID_THEMES.has(rawCurrent) ? rawCurrent : 'cream';
       if (current === 'auto') {
         applyTheme('auto');
       }

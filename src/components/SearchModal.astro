@@ -4,7 +4,7 @@
 ---
 
 <!-- Search Modal Backdrop & Container -->
-<div id="search-modal-backdrop" class="search-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Global Search">
+<dialog id="search-modal-backdrop" class="search-backdrop" closedby="any" aria-label="Global Search">
   <div class="search-dialog" id="search-modal-dialog">
     <!-- Header -->
     <div class="search-dialog-header">
@@ -75,7 +75,7 @@
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   import { getTechIconSvg, getDefaultDocIcon } from '../utils/techIcons';
@@ -109,7 +109,7 @@
   let selectedIndex = -1;
   let navigableElements: HTMLElement[] = [];
 
-  const backdrop = document.getElementById('search-modal-backdrop');
+  const backdrop = document.getElementById('search-modal-backdrop') as HTMLDialogElement | null;
   const input = document.getElementById('search-modal-input') as HTMLInputElement | null;
   const clearBtn = document.getElementById('search-modal-clear');
   const closeBtn = document.getElementById('search-modal-close');
@@ -143,11 +143,17 @@
     }
   });
 
+  function resetSearchModalState() {
+    if (input) input.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+    if (resultsContainer) resultsContainer.innerHTML = initialHtml;
+    selectedIndex = -1;
+    navigableElements = [];
+  }
+
   function openSearchModal() {
-    if (!backdrop) return;
-    backdrop.classList.add('open');
-    backdrop.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    if (!backdrop || backdrop.open) return;
+    backdrop.showModal();
     loadSearchData();
     setTimeout(() => {
       input?.focus();
@@ -157,15 +163,14 @@
 
   function closeSearchModal() {
     if (!backdrop) return;
-    backdrop.classList.remove('open');
-    backdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (input) input.value = '';
-    if (clearBtn) clearBtn.style.display = 'none';
-    if (resultsContainer) resultsContainer.innerHTML = initialHtml;
-    selectedIndex = -1;
-    navigableElements = [];
+    if (backdrop.open) {
+      backdrop.close();
+    } else {
+      resetSearchModalState();
+    }
   }
+
+  (window as Window & { openSearchModal?: () => void }).openSearchModal = openSearchModal;
 
   function escapeHtml(str: string): string {
     return str
@@ -449,13 +454,25 @@
 
   closeBtn?.addEventListener('click', closeSearchModal);
 
-  backdrop?.addEventListener('click', (e) => {
-    if (e.target === backdrop) closeSearchModal();
-  });
+  backdrop?.addEventListener('close', resetSearchModalState);
+
+  // Safari fallback for closedby="any" light-dismiss
+  if (backdrop && !('closedBy' in HTMLDialogElement.prototype)) {
+    let pointerStartedOutside = false;
+    backdrop.addEventListener('pointerdown', (e) => {
+      pointerStartedOutside = e.target === backdrop;
+    });
+    backdrop.addEventListener('pointerup', (e) => {
+      if (pointerStartedOutside && e.target === backdrop) {
+        closeSearchModal();
+      }
+      pointerStartedOutside = false;
+    });
+  }
 
   // Global Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
-    const isOpen = backdrop?.classList.contains('open');
+    const isOpen = Boolean(backdrop?.open);
 
     // Trigger search: Ctrl + K, Cmd + K, or "/"
     if (!isOpen) {
@@ -478,11 +495,6 @@
     }
 
     if (isOpen) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeSearchModal();
-        return;
-      }
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -516,6 +528,8 @@
   function bindTriggers() {
     const triggers = document.querySelectorAll('#header-search-btn, #mobile-search-btn');
     triggers.forEach((btn) => {
+      if ((btn as HTMLElement).dataset.searchBound) return;
+      (btn as HTMLElement).dataset.searchBound = 'true';
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         openSearchModal();
@@ -525,29 +539,40 @@
 
   bindTriggers();
   document.addEventListener('astro:after-swap', bindTriggers);
+  document.addEventListener('astro:before-swap', () => {
+    if (backdrop?.open) backdrop.close();
+  });
 </script>
 
 <style>
-  /* Backdrop */
+  /* Native Top-Layer Dialog & Backdrop */
   .search-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+    inset-block-start: 3.5rem;
+    inset-block-end: auto;
+    margin-inline: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: min(620px, calc(100% - 2rem));
+    max-width: 620px;
+    max-height: calc(100dvh - 5rem);
+    overflow: visible;
+    color: var(--text);
+  }
+
+  .search-backdrop[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-backdrop::backdrop {
     background: rgba(15, 23, 42, 0.65);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    padding: 3.5rem 1rem 2rem;
-    overflow-y: auto;
-    align-items: flex-start;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.18s ease;
   }
 
-  .search-backdrop.open {
-    display: flex;
-    opacity: 1;
+  :global(html:has(.search-backdrop:modal)) {
+    overflow: hidden;
   }
 
   /* Dialog Container */
@@ -565,7 +590,7 @@
     transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .search-backdrop.open .search-dialog {
+  .search-backdrop[open] .search-dialog {
     transform: scale(1) translateY(0);
   }
 
@@ -983,7 +1008,9 @@
 
   @media (max-width: 640px) {
     .search-backdrop {
-      padding: 1rem 0.5rem;
+      inset-block-start: 1rem;
+      width: calc(100% - 1rem);
+      max-height: calc(100dvh - 2rem);
     }
     .search-brand-note {
       display: none;

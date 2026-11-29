@@ -60,8 +60,10 @@ const showImageZoom = features.imageZoom !== false;
     <!-- Anti-FOUC script: Executed synchronously before DOM render -->
     <script is:inline>
       (function () {
-        const savedTheme = localStorage.getItem('minrock_theme') || 'cream';
-        const effectiveTheme =
+        var validThemes = ['white', 'cream', 'slate', 'midnight', 'auto'];
+        var rawTheme = localStorage.getItem('minrock_theme');
+        var savedTheme = rawTheme && validThemes.indexOf(rawTheme) !== -1 ? rawTheme : 'cream';
+        var effectiveTheme =
           savedTheme === 'auto'
             ? window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'slate'

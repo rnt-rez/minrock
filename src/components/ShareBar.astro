@@ -109,7 +109,7 @@ const socialLinks = [
 </div>
 
 <!-- Notion-Style Share Modal Overlay -->
-<div id="share-modal-backdrop" class="share-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+<dialog id="share-modal-backdrop" class="share-backdrop" closedby="any" aria-labelledby="share-modal-title">
   <div class="share-dialog" id="share-modal-dialog">
     <!-- Header -->
     <div class="share-dialog-header">
@@ -232,19 +232,23 @@ const socialLinks = [
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
-  let activeKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  let shareController: AbortController | null = null;
 
   function setupShareModal() {
     const triggerBtn = document.getElementById('open-share-modal');
-    const backdrop = document.getElementById('share-modal-backdrop');
+    const backdrop = document.getElementById('share-modal-backdrop') as HTMLDialogElement | null;
     const closeBtn = document.getElementById('share-modal-close');
     const copyBtn = document.getElementById('share-copy-btn');
     const urlInput = document.getElementById('share-url-input') as HTMLInputElement | null;
 
     if (!triggerBtn || !backdrop) return;
+
+    shareController?.abort();
+    shareController = new AbortController();
+    const { signal } = shareController;
 
     // Ensure URL is current if window.location is active
     if (urlInput && (!urlInput.value || urlInput.value.startsWith('/'))) {
@@ -269,10 +273,9 @@ const socialLinks = [
     });
 
     const openModal = () => {
-      backdrop.classList.add('open');
-      backdrop.setAttribute('aria-hidden', 'false');
+      if (backdrop.open) return;
+      backdrop.showModal();
       triggerBtn.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
       if (urlInput) {
         setTimeout(() => {
           urlInput.focus();
@@ -282,69 +285,87 @@ const socialLinks = [
     };
 
     const closeModal = () => {
-      backdrop.classList.remove('open');
-      backdrop.setAttribute('aria-hidden', 'true');
-      triggerBtn.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-      triggerBtn.focus();
-    };
-
-    triggerBtn.onclick = openModal;
-    if (closeBtn) closeBtn.onclick = closeModal;
-
-    backdrop.onclick = (e) => {
-      if (e.target === backdrop) closeModal();
-    };
-
-    // Remove previous keydown handler if it exists
-    if (activeKeydownHandler) {
-      document.removeEventListener('keydown', activeKeydownHandler);
-      activeKeydownHandler = null;
-    }
-
-    activeKeydownHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && backdrop.classList.contains('open')) {
-        closeModal();
+      if (backdrop.open) {
+        backdrop.close();
       }
     };
-    document.addEventListener('keydown', activeKeydownHandler);
+
+    backdrop.addEventListener(
+      'close',
+      () => {
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        if (triggerBtn.isConnected) {
+          triggerBtn.focus();
+        }
+      },
+      { signal }
+    );
+
+    triggerBtn.addEventListener('click', openModal, { signal });
+    closeBtn?.addEventListener('click', closeModal, { signal });
+
+    // Safari fallback for closedby="any" light-dismiss
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      let pointerStartedOutside = false;
+      backdrop.addEventListener(
+        'pointerdown',
+        (e) => {
+          pointerStartedOutside = e.target === backdrop;
+        },
+        { signal }
+      );
+      backdrop.addEventListener(
+        'pointerup',
+        (e) => {
+          if (pointerStartedOutside && e.target === backdrop) {
+            closeModal();
+          }
+          pointerStartedOutside = false;
+        },
+        { signal }
+      );
+    }
 
     // Copy action with instant feedback
     if (copyBtn && urlInput) {
-      copyBtn.onclick = async () => {
-        const textToCopy = urlInput.value || window.location.href;
-        const textSpan = copyBtn.querySelector('.share-copy-text');
-        const linkIcon = copyBtn.querySelector<HTMLElement>('.link-icon');
-        const checkIcon = copyBtn.querySelector<HTMLElement>('.check-icon');
+      copyBtn.addEventListener(
+        'click',
+        async () => {
+          const textToCopy = urlInput.value || window.location.href;
+          const textSpan = copyBtn.querySelector('.share-copy-text');
+          const linkIcon = copyBtn.querySelector<HTMLElement>('.link-icon');
+          const checkIcon = copyBtn.querySelector<HTMLElement>('.check-icon');
 
-        try {
-          await navigator.clipboard.writeText(textToCopy);
-          copyBtn.classList.add('copied');
-          if (textSpan) textSpan.textContent = 'Copied!';
-          if (linkIcon) linkIcon.style.display = 'none';
-          if (checkIcon) checkIcon.style.display = 'inline-block';
-
-          setTimeout(() => {
-            copyBtn.classList.remove('copied');
-            if (textSpan) textSpan.textContent = 'Copy URL';
-            if (linkIcon) linkIcon.style.display = 'inline-block';
-            if (checkIcon) checkIcon.style.display = 'none';
-          }, 2000);
-        } catch {
-          urlInput.select();
           try {
-            navigator.clipboard?.writeText(textToCopy);
+            await navigator.clipboard.writeText(textToCopy);
+            copyBtn.classList.add('copied');
+            if (textSpan) textSpan.textContent = 'Copied!';
+            if (linkIcon) linkIcon.style.display = 'none';
+            if (checkIcon) checkIcon.style.display = 'inline-block';
+
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              if (textSpan) textSpan.textContent = 'Copy URL';
+              if (linkIcon) linkIcon.style.display = 'inline-block';
+              if (checkIcon) checkIcon.style.display = 'none';
+            }, 2000);
           } catch {
-            // fallback
+            urlInput.select();
+            try {
+              navigator.clipboard?.writeText(textToCopy);
+            } catch {
+              // fallback
+            }
+            copyBtn.classList.add('copied');
+            if (textSpan) textSpan.textContent = 'Copied!';
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              if (textSpan) textSpan.textContent = 'Copy URL';
+            }, 2000);
           }
-          copyBtn.classList.add('copied');
-          if (textSpan) textSpan.textContent = 'Copied!';
-          setTimeout(() => {
-            copyBtn.classList.remove('copied');
-            if (textSpan) textSpan.textContent = 'Copy URL';
-          }, 2000);
-        }
-      };
+        },
+        { signal }
+      );
     }
   }
 
@@ -355,11 +376,10 @@ const socialLinks = [
 
   // Immediate cleanup before DOM replacement
   document.addEventListener('astro:before-swap', () => {
-    if (activeKeydownHandler) {
-      document.removeEventListener('keydown', activeKeydownHandler);
-      activeKeydownHandler = null;
-    }
-    document.body.style.overflow = '';
+    const backdrop = document.getElementById('share-modal-backdrop') as HTMLDialogElement | null;
+    if (backdrop?.open) backdrop.close();
+    shareController?.abort();
+    shareController = null;
   });
 </script>
 
@@ -414,25 +434,31 @@ const socialLinks = [
     transform: translateY(-1px);
   }
 
-  /* Backdrop Overlay */
+  /* Native Top-Layer Dialog & Backdrop Overlay */
   .share-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: min(480px, calc(100% - 2rem));
+    max-width: 480px;
+    overflow: visible;
+    color: var(--text);
+  }
+
+  .share-backdrop[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .share-backdrop::backdrop {
     background: rgba(15, 23, 42, 0.65);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    padding: 1.5rem 1rem;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .share-backdrop.open {
-    display: flex;
-    opacity: 1;
+  :global(html:has(.share-backdrop:modal)) {
+    overflow: hidden;
   }
 
   /* Dialog Container (Notion Style) */
@@ -450,7 +476,7 @@ const socialLinks = [
     transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .share-backdrop.open .share-dialog {
+  .share-backdrop[open] .share-dialog {
     transform: scale(1) translateY(0);
   }
 
