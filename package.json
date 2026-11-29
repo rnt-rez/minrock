@@ -34,7 +34,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "qa": "astro check && astro build",
+    "qa": "astro check && astro build && npm run audit:wcag && npm run audit:security && npm run audit:google",
     "audit:wcag": "node scripts/audit-wcag.mjs",
     "audit:security": "node scripts/audit-security.mjs",
     "audit:google": "node scripts/audit-google-search.mjs",

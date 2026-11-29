@@ -1,7 +1,7 @@
-var Le = Object.defineProperty;
-var Ce = (M, f, e) => f in M ? Le(M, f, { enumerable: !0, configurable: !0, writable: !0, value: e }) : M[f] = e;
-var d = (M, f, e) => Ce(M, typeof f != "symbol" ? f + "" : f, e);
-const Se = `
+var je = Object.defineProperty;
+var ze = (f, d, e) => d in f ? je(f, d, { enumerable: !0, configurable: !0, writable: !0, value: e }) : f[d] = e;
+var h = (f, d, e) => ze(f, typeof d != "symbol" ? d + "" : d, e);
+const Oe = `
 :host {
   display: block;
   font-family: var(--sl-font, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
@@ -3111,33 +3111,33 @@ button.sl-pinned-badge-clickable:active {
   white-space: nowrap;
 }
 `;
-class fe extends Error {
-  constructor(f = "Sessão expirada ou credenciais inválidas. Faça login novamente.") {
-    super(f), this.name = "ScatterAuthError";
+class _e extends Error {
+  constructor(d = "Sessão expirada ou credenciais inválidas. Faça login novamente.") {
+    super(d), this.name = "ScatterAuthError";
   }
 }
-class Me {
-  constructor(f, e) {
-    d(this, "baseUrl");
-    d(this, "getToken");
-    this.baseUrl = f.replace(/\/+$/, ""), this.getToken = e;
+class Ue {
+  constructor(d, e) {
+    h(this, "baseUrl");
+    h(this, "getToken");
+    this.baseUrl = d.replace(/\/+$/, ""), this.getToken = e;
   }
   getAuthHeaders() {
-    const f = this.getToken(), e = {
+    const d = this.getToken(), e = {
       "Content-Type": "application/json"
     };
-    return f && (e.Authorization = `Bearer ${f}`), e;
+    return d && (e.Authorization = `Bearer ${d}`), e;
   }
-  async handleResponseError(f, e) {
-    const t = await f.json().catch(() => ({})), o = t.error || t.error_description || `${e}: HTTP ${f.status}`;
-    throw f.status === 401 || typeof o == "string" && /bad credentials|unauthorized|sessão expirada/i.test(o) ? new fe(o) : new Error(o);
+  async handleResponseError(d, e) {
+    const t = await d.json().catch(() => ({})), o = t.error || t.error_description || `${e}: HTTP ${d.status}`;
+    throw d.status === 401 || typeof o == "string" && /bad credentials|unauthorized|sessão expirada/i.test(o) ? new _e(o) : new Error(o);
   }
   /**
    * Auto-Discovery de IDs do repositório e categoria no GitHub
    */
-  async discover(f, e = "General") {
+  async discover(d, e = "General") {
     const t = await fetch(
-      `${this.baseUrl}/api/discovery?repo=${encodeURIComponent(f)}&category=${encodeURIComponent(e)}`
+      `${this.baseUrl}/api/discovery?repo=${encodeURIComponent(d)}&category=${encodeURIComponent(e)}`
     );
     if (!t.ok) {
       const o = await t.json().catch(() => ({}));
@@ -3148,27 +3148,27 @@ class Me {
   /**
    * Leitura de discussões e comentários com cache de borda
    */
-  async fetchDiscussions(f, e) {
-    const o = this.getToken() ? `&_t=${Date.now()}` : "", s = await fetch(
-      `${this.baseUrl}/api/discussions?repo=${encodeURIComponent(f)}&term=${encodeURIComponent(e)}${o}`,
+  async fetchDiscussions(d, e) {
+    const o = this.getToken() ? `&_t=${Date.now()}` : "", r = await fetch(
+      `${this.baseUrl}/api/discussions?repo=${encodeURIComponent(d)}&term=${encodeURIComponent(e)}${o}`,
       {
         headers: this.getAuthHeaders()
       }
     );
-    return s.ok || await this.handleResponseError(s, "Falha ao carregar discussões"), await s.json();
+    return r.ok || await this.handleResponseError(r, "Falha ao carregar discussões"), await r.json();
   }
   /**
    * Troca segura de código OAuth por token de acesso
    */
-  async exchangeOAuthCode(f, e) {
+  async exchangeOAuthCode(d, e) {
     const t = await fetch(`${this.baseUrl}/api/oauth/access_token`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: f, redirect_uri: e })
+      body: JSON.stringify({ code: d, redirect_uri: e })
     });
     if (!t.ok) {
-      const s = await t.json().catch(() => ({}));
-      throw new Error(s.error_description || s.error || `Erro ao trocar código: HTTP ${t.status}`);
+      const r = await t.json().catch(() => ({}));
+      throw new Error(r.error_description || r.error || `Erro ao trocar código: HTTP ${t.status}`);
     }
     const o = await t.json();
     if (!o.access_token)
@@ -3178,15 +3178,15 @@ class Me {
   /**
    * Busca perfil do usuário logado diretamente da API do GitHub usando o Bearer token
    */
-  async fetchGitHubUserProfile(f) {
+  async fetchGitHubUserProfile(d) {
     const e = await fetch("https://api.github.com/user", {
       headers: {
-        Authorization: `Bearer ${f}`,
+        Authorization: `Bearer ${d}`,
         Accept: "application/vnd.github.v3+json"
       }
     });
     if (!e.ok)
-      throw e.status === 401 ? new fe("Credenciais inválidas ao carregar perfil do GitHub.") : new Error(`Falha ao obter perfil do usuário: HTTP ${e.status}`);
+      throw e.status === 401 ? new _e("Credenciais inválidas ao carregar perfil do GitHub.") : new Error(`Falha ao obter perfil do usuário: HTTP ${e.status}`);
     const t = await e.json();
     return {
       login: t.login,
@@ -3198,41 +3198,41 @@ class Me {
   /**
    * Criação de nova discussão no GitHub
    */
-  async createDiscussion(f, e, t, o) {
-    const s = await fetch(`${this.baseUrl}/api/discussions`, {
+  async createDiscussion(d, e, t, o) {
+    const r = await fetch(`${this.baseUrl}/api/discussions`, {
       method: "POST",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ repositoryId: f, categoryId: e, title: t, body: o })
+      body: JSON.stringify({ repositoryId: d, categoryId: e, title: t, body: o })
     });
-    return s.ok || await this.handleResponseError(s, "Erro ao criar discussão"), await s.json();
+    return r.ok || await this.handleResponseError(r, "Erro ao criar discussão"), await r.json();
   }
   /**
    * Envio de comentário ou réplica
    */
-  async addComment(f, e, t, o) {
-    const s = await fetch(`${this.baseUrl}/api/comments`, {
+  async addComment(d, e, t, o) {
+    const r = await fetch(`${this.baseUrl}/api/comments`, {
       method: "POST",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ discussionId: f, body: e, replyToId: t, repo: o })
+      body: JSON.stringify({ discussionId: d, body: e, replyToId: t, repo: o })
     });
-    return s.ok || await this.handleResponseError(s, "Erro ao enviar comentário"), await s.json();
+    return r.ok || await this.handleResponseError(r, "Erro ao enviar comentário"), await r.json();
   }
   /**
    * Edição in-place de comentário
    */
-  async updateComment(f, e, t) {
+  async updateComment(d, e, t) {
     const o = await fetch(`${this.baseUrl}/api/comments`, {
       method: "PATCH",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ commentId: f, body: e, repo: t })
+      body: JSON.stringify({ commentId: d, body: e, repo: t })
     });
     return o.ok || await this.handleResponseError(o, "Erro ao editar comentário"), await o.json();
   }
   /**
    * Exclusão in-place de comentário
    */
-  async deleteComment(f) {
-    const e = await fetch(`${this.baseUrl}/api/comments?id=${encodeURIComponent(f)}`, {
+  async deleteComment(d) {
+    const e = await fetch(`${this.baseUrl}/api/comments?id=${encodeURIComponent(d)}`, {
       method: "DELETE",
       headers: this.getAuthHeaders()
     });
@@ -3241,8 +3241,8 @@ class Me {
   /**
    * Consulta lista de moderação do repositório
    */
-  async getModerationList(f) {
-    const e = await fetch(`${this.baseUrl}/api/moderation?repo=${encodeURIComponent(f)}`, {
+  async getModerationList(d) {
+    const e = await fetch(`${this.baseUrl}/api/moderation?repo=${encodeURIComponent(d)}`, {
       headers: this.getAuthHeaders()
     });
     return e.ok || await this.handleResponseError(e, "Erro ao carregar moderação"), (await e.json()).moderatedUsers || [];
@@ -3250,30 +3250,30 @@ class Me {
   /**
    * Aplica restrição a um usuário (ban ou restrict_media)
    */
-  async setModeration(f, e, t, o) {
-    const s = await fetch(`${this.baseUrl}/api/moderation`, {
+  async setModeration(d, e, t, o) {
+    const r = await fetch(`${this.baseUrl}/api/moderation`, {
       method: "POST",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ repo: f, username: e, action: t, reason: o })
+      body: JSON.stringify({ repo: d, username: e, action: t, reason: o })
     });
-    s.ok || await this.handleResponseError(s, "Erro ao aplicar moderação");
+    r.ok || await this.handleResponseError(r, "Erro ao aplicar moderação");
   }
   /**
    * Remove restrição de um usuário
    */
-  async removeModeration(f, e) {
+  async removeModeration(d, e) {
     const t = await fetch(`${this.baseUrl}/api/moderation`, {
       method: "DELETE",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ repo: f, username: e })
+      body: JSON.stringify({ repo: d, username: e })
     });
     t.ok || await this.handleResponseError(t, "Erro ao remover moderação");
   }
   /**
    * Adiciona ou remove reação de emoji
    */
-  async toggleReaction(f, e, t) {
-    const s = {
+  async toggleReaction(d, e, t) {
+    const r = {
       "👍": "THUMBS_UP",
       "❤️": "HEART",
       "🚀": "ROCKET",
@@ -3288,22 +3288,217 @@ class Me {
       "🧙‍♂️": "THUMBS_UP",
       "🧙‍♀️": "THUMBS_UP",
       "🧙": "THUMBS_UP"
-    }[e] || e, r = await fetch(`${this.baseUrl}/api/reactions`, {
+    }[e] || e, s = await fetch(`${this.baseUrl}/api/reactions`, {
       method: "POST",
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ subjectId: f, content: s, action: t })
+      body: JSON.stringify({ subjectId: d, content: r, action: t })
     });
-    return r.ok || await this.handleResponseError(r, "Erro ao atualizar reação"), await r.json();
+    return s.ok || await this.handleResponseError(s, "Erro ao atualizar reação"), await s.json();
   }
 }
-const _e = "scatterleaf_skin_tone", Te = [
+const Te = /* @__PURE__ */ new Set([
+  "p",
+  "br",
+  "hr",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "del",
+  "s",
+  "ins",
+  "code",
+  "pre",
+  "blockquote",
+  "ul",
+  "ol",
+  "li",
+  "a",
+  "img",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "th",
+  "td",
+  "div",
+  "span",
+  "details",
+  "summary",
+  "kbd",
+  "sup",
+  "sub"
+]), Me = /* @__PURE__ */ new Set(["br", "hr", "img"]), He = /* @__PURE__ */ new Set([
+  "script",
+  "style",
+  "iframe",
+  "object",
+  "embed",
+  "svg",
+  "math",
+  "noscript",
+  "template",
+  "textarea",
+  "title",
+  "xmp",
+  "noembed",
+  "noframes",
+  "form"
+]);
+function Y(f) {
+  return String(f).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function de(f) {
+  return f.replace(/&quot;/gi, '"').replace(/&#0*39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&#(\d+);/g, (d, e) => {
+    const t = Number(e);
+    return Number.isInteger(t) && t > 0 && t <= 1114111 ? String.fromCodePoint(t) : "";
+  }).replace(/&#x([0-9a-f]+);/gi, (d, e) => {
+    const t = parseInt(e, 16);
+    return Number.isInteger(t) && t > 0 && t <= 1114111 ? String.fromCodePoint(t) : "";
+  }).replace(/&amp;/gi, "&");
+}
+function ee(f, d = "https://github.com") {
+  if (!f || typeof f != "string") return d;
+  const e = f.trim();
+  if (!e) return d;
+  try {
+    return new URL(e).protocol === "https:" ? e : d;
+  } catch {
+    return d;
+  }
+}
+function Ae(f) {
+  if (!f || typeof f != "string") return "code";
+  const d = f.trim().toLowerCase();
+  return /^[a-z0-9_+-]{1,32}$/.test(d) ? d : "code";
+}
+function De(f) {
+  const d = de(f).replace(/[\u0000-\u0020]+/g, "").trim();
+  return /^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i.test(d);
+}
+function Ne(f) {
+  const d = {}, e = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let t;
+  for (; (t = e.exec(f)) !== null; ) {
+    const o = t[1].toLowerCase(), r = t[2] ?? t[3] ?? t[4];
+    r === void 0 ? d[o] = !0 : d[o] = de(r);
+  }
+  return d;
+}
+function Fe(f, d) {
+  const e = [], t = d.class;
+  typeof t == "string" && /^[a-zA-Z0-9_+\-\s]{1,160}$/.test(t.trim()) && e.push(`class="${Y(t.trim())}"`);
+  const o = d.lang;
+  typeof o == "string" && /^[a-zA-Z0-9_+\-\s]{1,64}$/.test(o.trim()) && e.push(`lang="${Y(o.trim())}"`);
+  const r = d.title;
+  if (typeof r == "string" && r.trim() && e.push(`title="${Y(r)}"`), f === "details" && "open" in d && e.push("open"), f === "th" || f === "td") {
+    const s = d.align;
+    typeof s == "string" && /^(?:left|center|right)$/i.test(s.trim()) && e.push(`align="${s.trim().toLowerCase()}"`);
+    for (const i of ["colspan", "rowspan"]) {
+      const a = d[i];
+      typeof a == "string" && /^\d{1,2}$/.test(a.trim()) && e.push(`${i}="${a.trim()}"`);
+    }
+  }
+  if (f === "a") {
+    const s = d.href;
+    typeof s == "string" && De(s) && e.push(`href="${Y(s.trim())}"`), e.push('target="_blank"', 'rel="noopener noreferrer"');
+  }
+  return e.length > 0 ? " " + e.join(" ") : "";
+}
+function Ge(f, d) {
+  if (!f || typeof f != "string") return "";
+  const e = [], t = [];
+  let o = 0;
+  const r = f.length;
+  for (; o < r; ) {
+    const s = f.indexOf("<", o);
+    if (s === -1) {
+      e.push(Y(de(f.slice(o))));
+      break;
+    }
+    if (s > o && e.push(Y(de(f.slice(o, s)))), f.startsWith("<!--", s)) {
+      const w = f.indexOf("-->", s + 4);
+      o = w === -1 ? r : w + 3;
+      continue;
+    }
+    if (f[s + 1] === "!" || f[s + 1] === "?") {
+      const w = f.indexOf(">", s + 2);
+      o = w === -1 ? r : w + 1;
+      continue;
+    }
+    let i = null, a = -1;
+    for (let w = s + 1; w < r; w++) {
+      const b = f[w];
+      if (i)
+        b === i && (i = null);
+      else if (b === '"' || b === "'")
+        i = b;
+      else if (b === ">") {
+        a = w;
+        break;
+      }
+    }
+    if (a === -1) {
+      e.push(Y(de(f.slice(s))));
+      break;
+    }
+    const l = f.slice(s + 1, a).trim();
+    if (o = a + 1, !l) continue;
+    const n = l.startsWith("/"), u = n ? l.slice(1).trim() : l, L = u.match(/^([a-zA-Z][a-zA-Z0-9-]*)/);
+    if (!L) continue;
+    const g = L[1].toLowerCase();
+    if (n) {
+      if (!Me.has(g) && Te.has(g)) {
+        const w = t.lastIndexOf(g);
+        if (w !== -1)
+          for (; t.length > w; ) {
+            const b = t.pop();
+            e.push(`</${b}>`);
+          }
+      }
+      continue;
+    }
+    if (He.has(g)) {
+      if (!l.endsWith("/")) {
+        const A = new RegExp(`<\\s*\\/\\s*${g}\\b[^>]*>`, "i").exec(f.slice(o));
+        o = A ? o + A.index + A[0].length : r;
+      }
+      continue;
+    }
+    if (!Te.has(g))
+      continue;
+    const $ = u.slice(L[0].length).replace(/\/\s*$/, ""), x = Ne($);
+    if (g === "img") {
+      const w = typeof x.src == "string" ? x.src.trim() : "", b = /^https:\/\//i.test(w) ? w : "", A = b ? d ? d(b) : { safe: !0 } : { safe: !1 };
+      if (!b || !A.safe) {
+        e.push('<span class="sl-blocked-media-notice">⚠️ [Mídia bloqueada]</span>');
+        continue;
+      }
+      const R = [`src="${Y(b)}"`];
+      typeof x.alt == "string" && R.push(`alt="${Y(x.alt)}"`), typeof x.title == "string" && x.title.trim() && R.push(`title="${Y(x.title)}"`), typeof x["data-canonical-src"] == "string" && /^https:\/\//i.test(x["data-canonical-src"].trim()) && R.push(`data-canonical-src="${Y(x["data-canonical-src"].trim())}"`), R.push('loading="lazy"'), e.push(`<img ${R.join(" ")} />`);
+      continue;
+    }
+    const E = Fe(g, x);
+    Me.has(g) ? e.push(`<${g}${E} />`) : (e.push(`<${g}${E}>`), t.push(g));
+  }
+  for (; t.length > 0; )
+    e.push(`</${t.pop()}>`);
+  return e.join("");
+}
+const Ie = "scatterleaf_skin_tone", qe = [
   { id: "default", namePt: "Padrão (Amarelo)", nameEn: "Default (Yellow)", modifier: "", swatch: "🟡" },
   { id: "light", namePt: "Tom Claro", nameEn: "Light Skin Tone", modifier: "🏻", swatch: "🏻" },
   { id: "medium-light", namePt: "Tom Médio-Claro", nameEn: "Medium-Light Skin Tone", modifier: "🏼", swatch: "🏼" },
   { id: "medium", namePt: "Tom Médio", nameEn: "Medium Skin Tone", modifier: "🏽", swatch: "🏽" },
   { id: "medium-dark", namePt: "Tom Médio-Escuro", nameEn: "Medium-Dark Skin Tone", modifier: "🏾", swatch: "🏾" },
   { id: "dark", namePt: "Tom Escuro", nameEn: "Dark Skin Tone", modifier: "🏿", swatch: "🏿" }
-], Ae = /* @__PURE__ */ new Set([
+], We = /* @__PURE__ */ new Set([
   "👍",
   "👎",
   "👏",
@@ -3344,22 +3539,22 @@ const _e = "scatterleaf_skin_tone", Te = [
   "🧙‍♂️",
   "🧙‍♀️"
 ]);
-function ne(M, f) {
-  if (!f || f === "default") return M;
-  if (M.includes("‍")) {
-    const t = M.split("‍");
-    return `${t[0].replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\uFE0F/g, "")}${f}‍${t.slice(1).join("‍")}`;
+function pe(f, d) {
+  if (!d || d === "default") return f;
+  if (f.includes("‍")) {
+    const t = f.split("‍");
+    return `${t[0].replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\uFE0F/g, "")}${d}‍${t.slice(1).join("‍")}`;
   }
-  return M.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\uFE0F/g, "") + f;
+  return f.replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/\uFE0F/g, "") + d;
 }
-const Ie = [
+const Ye = [
   { symbol: "👍", namePt: "Gostei", nameEn: "Like" },
   { symbol: "❤️", namePt: "Amei", nameEn: "Love" },
   { symbol: "🚀", namePt: "Sensacional", nameEn: "Rocket" },
   { symbol: "🎉", namePt: "Parabéns", nameEn: "Celebrate" },
   { symbol: "😄", namePt: "Divertido", nameEn: "Laugh" },
   { symbol: "👀", namePt: "De olho", nameEn: "Eyes" }
-], Re = [
+], Ke = [
   { id: "typescript", name: "TypeScript" },
   { id: "javascript", name: "JavaScript" },
   { id: "python", name: "Python" },
@@ -3370,65 +3565,65 @@ const Ie = [
   { id: "sql", name: "SQL" },
   { id: "rust", name: "Rust" },
   { id: "go", name: "Go" }
-], de = "scatterleaf_recent_gifs";
-function le() {
+], ue = "scatterleaf_recent_gifs";
+function ge() {
   try {
-    const M = localStorage.getItem(de);
-    return M ? JSON.parse(M) : [];
+    const f = localStorage.getItem(ue);
+    return f ? JSON.parse(f) : [];
   } catch {
     return [];
   }
 }
-function ke(M, f) {
+function Re(f, d) {
   try {
-    const e = le().filter((t) => t.url !== M);
-    e.unshift({ url: M, alt: f || "", timestamp: Date.now() }), localStorage.setItem(de, JSON.stringify(e.slice(0, 24)));
+    const e = ge().filter((t) => t.url !== f);
+    e.unshift({ url: f, alt: d || "", timestamp: Date.now() }), localStorage.setItem(ue, JSON.stringify(e.slice(0, 24)));
   } catch {
   }
 }
-function Pe(M) {
+function Qe(f) {
   try {
-    const f = le().filter((e) => e.url !== M);
-    localStorage.setItem(de, JSON.stringify(f));
+    const d = ge().filter((e) => e.url !== f);
+    localStorage.setItem(ue, JSON.stringify(d));
   } catch {
   }
 }
-function Be() {
+function Ze() {
   try {
-    localStorage.removeItem(de);
+    localStorage.removeItem(ue);
   } catch {
   }
 }
-const he = "scatterleaf_recent_images";
-function ce() {
+const be = "scatterleaf_recent_images";
+function me() {
   try {
-    const M = localStorage.getItem(he);
-    return M ? JSON.parse(M) : [];
+    const f = localStorage.getItem(be);
+    return f ? JSON.parse(f) : [];
   } catch {
     return [];
   }
 }
-function Ee(M, f) {
+function Pe(f, d) {
   try {
-    const e = ce().filter((t) => t.url !== M);
-    e.unshift({ url: M, alt: f || "", timestamp: Date.now() }), localStorage.setItem(he, JSON.stringify(e.slice(0, 24)));
+    const e = me().filter((t) => t.url !== f);
+    e.unshift({ url: f, alt: d || "", timestamp: Date.now() }), localStorage.setItem(be, JSON.stringify(e.slice(0, 24)));
   } catch {
   }
 }
-function je(M) {
+function Je(f) {
   try {
-    const f = ce().filter((e) => e.url !== M);
-    localStorage.setItem(he, JSON.stringify(f));
+    const d = me().filter((e) => e.url !== f);
+    localStorage.setItem(be, JSON.stringify(d));
   } catch {
   }
 }
-function ze() {
+function Ve() {
   try {
-    localStorage.removeItem(he);
+    localStorage.removeItem(be);
   } catch {
   }
 }
-const Oe = [
+const Xe = [
   "pornhub.com",
   "xvideos.com",
   "xnxx.com",
@@ -3457,7 +3652,7 @@ const Oe = [
   "bestgore.fun",
   "kaotic.com",
   "motherless.com"
-], Ue = [
+], et = [
   "porn",
   "xxx",
   "hentai",
@@ -3482,156 +3677,158 @@ const Oe = [
   "escort",
   "sex"
 ];
-function X(M) {
-  if (!M || typeof M != "string")
+function V(f) {
+  if (!f || typeof f != "string")
     return { safe: !1, reason: "URL inválida ou ausente." };
-  const f = M.trim();
-  if (!f.startsWith("https://"))
+  const d = f.trim();
+  if (!d.startsWith("https://"))
     return {
       safe: !1,
       reason: "Por segurança e privacidade, apenas links seguros (HTTPS) são permitidos."
     };
   let e;
   try {
-    e = new URL(f);
+    e = new URL(d);
   } catch {
     return { safe: !1, reason: "Formato de URL inválido." };
   }
-  const t = e.hostname.toLowerCase(), o = e.pathname.toLowerCase(), s = e.search.toLowerCase(), r = t + o + s;
-  for (const i of Oe)
+  const t = e.hostname.toLowerCase(), o = e.pathname.toLowerCase(), r = e.search.toLowerCase(), s = t + o + r;
+  for (const i of Xe)
     if (t === i || t.endsWith("." + i))
       return {
         safe: !1,
         reason: "Domínio bloqueado pelo filtro de conteúdo sensível / adulto."
       };
-  for (const i of Ue)
-    if (new RegExp(`(^|[-_/.?&=])${i}([-_/.?&=]|$)`, "i").test(r))
+  for (const i of et)
+    if (new RegExp(`(^|[-_/.?&=])${i}([-_/.?&=]|$)`, "i").test(s))
       return {
         safe: !1,
         reason: "O link contém termos classificados como potencialmente sensíveis ou adultos."
       };
   return { safe: !0 };
 }
-class He extends HTMLElement {
+const tt = typeof HTMLElement < "u" ? HTMLElement : class {
+};
+class ot extends tt {
   constructor() {
     super();
-    d(this, "_repo", "");
-    d(this, "_category", "General");
-    d(this, "_theme", "cream");
-    d(this, "_lang", "pt");
-    d(this, "_inputPosition", "top");
-    d(this, "_broker", "");
-    d(this, "_clientId", "Iv23liZHApvnx6e6wtMJ");
-    d(this, "_pageSize", 10);
-    d(this, "_currentPage", 1);
-    d(this, "_title", "");
-    d(this, "_term", "");
+    h(this, "_repo", "");
+    h(this, "_category", "General");
+    h(this, "_theme", "cream");
+    h(this, "_lang", "pt");
+    h(this, "_inputPosition", "top");
+    h(this, "_broker", "");
+    h(this, "_clientId", "Iv23liZHApvnx6e6wtMJ");
+    h(this, "_pageSize", 10);
+    h(this, "_currentPage", 1);
+    h(this, "_title", "");
+    h(this, "_term", "");
     // Feature Flags & Ordenação
-    d(this, "_order", "oldest");
-    d(this, "_hideReactions", !1);
-    d(this, "_hideSkinTone", !1);
-    d(this, "_hideSorting", !1);
-    d(this, "_hideCodeScroll", !1);
-    d(this, "_hidePreview", !1);
-    d(this, "_hideSearch", !1);
-    d(this, "_enableModeration", !1);
-    d(this, "_enableImages", !1);
-    d(this, "_moderatedUsers", []);
-    d(this, "_isModerationLoading", !1);
-    d(this, "_expandedModCategory", null);
-    d(this, "_isModerationCollapsed", !1);
-    d(this, "_comments", []);
-    d(this, "_isLoading", !1);
-    d(this, "_isBrokerConnected", !1);
+    h(this, "_order", "oldest");
+    h(this, "_hideReactions", !1);
+    h(this, "_hideSkinTone", !1);
+    h(this, "_hideSorting", !1);
+    h(this, "_hideCodeScroll", !1);
+    h(this, "_hidePreview", !1);
+    h(this, "_hideSearch", !1);
+    h(this, "_enableModeration", !1);
+    h(this, "_enableImages", !1);
+    h(this, "_moderatedUsers", []);
+    h(this, "_isModerationLoading", !1);
+    h(this, "_expandedModCategory", null);
+    h(this, "_isModerationCollapsed", !1);
+    h(this, "_comments", []);
+    h(this, "_isLoading", !1);
+    h(this, "_isBrokerConnected", !1);
     // Sessão de Autenticação
-    d(this, "_currentUser", null);
-    d(this, "_authToken", null);
-    d(this, "_brokerClient", null);
-    d(this, "_discussionId", null);
-    d(this, "_repositoryId", null);
-    d(this, "_categoryId", null);
+    h(this, "_currentUser", null);
+    h(this, "_authToken", null);
+    h(this, "_brokerClient", null);
+    h(this, "_discussionId", null);
+    h(this, "_repositoryId", null);
+    h(this, "_categoryId", null);
     // Estados de Interface do Editor e Interações
-    d(this, "_activeTab", "write");
-    d(this, "_fontMode", "default");
-    d(this, "_composerText", "");
-    d(this, "_replyingToId", null);
-    d(this, "_replyText", "");
-    d(this, "_expandedThreads", /* @__PURE__ */ new Set());
-    d(this, "_searchQuery", "");
-    d(this, "_editingId", null);
-    d(this, "_openMenuId", null);
-    d(this, "_speakingId", null);
-    d(this, "_isEmojiPickerOpen", !1);
-    d(this, "_isCodePickerOpen", !1);
-    d(this, "_savedComposerSelection", null);
-    d(this, "_isTranslatingId", null);
-    d(this, "_selectedSkinTone", null);
-    d(this, "_isSkinTonePanelOpen", !1);
-    d(this, "_activeTonePickerEmoji", null);
-    d(this, "_initialized", !1);
-    d(this, "_themeObserver", null);
-    d(this, "_colorSchemeQuery", null);
-    d(this, "_handleColorSchemeChange", () => {
+    h(this, "_activeTab", "write");
+    h(this, "_fontMode", "default");
+    h(this, "_composerText", "");
+    h(this, "_replyingToId", null);
+    h(this, "_replyText", "");
+    h(this, "_expandedThreads", /* @__PURE__ */ new Set());
+    h(this, "_searchQuery", "");
+    h(this, "_editingId", null);
+    h(this, "_openMenuId", null);
+    h(this, "_speakingId", null);
+    h(this, "_isEmojiPickerOpen", !1);
+    h(this, "_isCodePickerOpen", !1);
+    h(this, "_savedComposerSelection", null);
+    h(this, "_isTranslatingId", null);
+    h(this, "_selectedSkinTone", null);
+    h(this, "_isSkinTonePanelOpen", !1);
+    h(this, "_activeTonePickerEmoji", null);
+    h(this, "_initialized", !1);
+    h(this, "_themeObserver", null);
+    h(this, "_colorSchemeQuery", null);
+    h(this, "_handleColorSchemeChange", () => {
       this._theme === "auto" && this.detectAndApplyAutoPalette();
     });
-    d(this, "_handleOAuthMessage", async (e) => {
+    h(this, "_handleOAuthMessage", async (e) => {
       e.origin === window.location.origin && e.data && e.data.type === "scatterleaf-oauth-code" && typeof e.data.code == "string" && e.data.code && await this.exchangeOAuthCode(e.data.code);
     });
     // Modal de Inserção de GIFs (Anti-NSFW)
-    d(this, "_isMediaModalOpen", !1);
-    d(this, "_isManagingRecentGifs", !1);
-    d(this, "_isConfirmingClearGifs", !1);
-    d(this, "_mediaModalUrl", "");
-    d(this, "_mediaModalAlt", "");
-    d(this, "_mediaModalSuccess", null);
+    h(this, "_isMediaModalOpen", !1);
+    h(this, "_isManagingRecentGifs", !1);
+    h(this, "_isConfirmingClearGifs", !1);
+    h(this, "_mediaModalUrl", "");
+    h(this, "_mediaModalAlt", "");
+    h(this, "_mediaModalSuccess", null);
     // Modal de Inserção de Imagens (Apenas via URL HTTPS)
-    d(this, "_isImageModalOpen", !1);
-    d(this, "_isManagingRecentImages", !1);
-    d(this, "_isConfirmingClearImages", !1);
-    d(this, "_imageModalUrl", "");
-    d(this, "_imageModalAlt", "");
-    d(this, "_imageModalSuccess", null);
+    h(this, "_isImageModalOpen", !1);
+    h(this, "_isManagingRecentImages", !1);
+    h(this, "_isConfirmingClearImages", !1);
+    h(this, "_imageModalUrl", "");
+    h(this, "_imageModalAlt", "");
+    h(this, "_imageModalSuccess", null);
     // Estado do Mini-Lightbox Nativo (Zoom & Pan de Imagens)
-    d(this, "_lightboxOpen", !1);
-    d(this, "_lightboxImgSrc", "");
-    d(this, "_lightboxImgAlt", "");
-    d(this, "_lightboxScale", 1);
-    d(this, "_lightboxTranslateX", 0);
-    d(this, "_lightboxTranslateY", 0);
-    d(this, "_isDraggingImage", !1);
-    d(this, "_dragStartX", 0);
-    d(this, "_dragStartY", 0);
-    d(this, "_dragStartTx", 0);
-    d(this, "_dragStartTy", 0);
-    d(this, "_lightboxDragController", null);
+    h(this, "_lightboxOpen", !1);
+    h(this, "_lightboxImgSrc", "");
+    h(this, "_lightboxImgAlt", "");
+    h(this, "_lightboxScale", 1);
+    h(this, "_lightboxTranslateX", 0);
+    h(this, "_lightboxTranslateY", 0);
+    h(this, "_isDraggingImage", !1);
+    h(this, "_dragStartX", 0);
+    h(this, "_dragStartY", 0);
+    h(this, "_dragStartTx", 0);
+    h(this, "_dragStartTy", 0);
+    h(this, "_lightboxDragController", null);
     // Fechamento de menus ao clicar fora do componente no document ou tecla Escape
-    d(this, "_handleDocumentClick", (e) => {
+    h(this, "_handleDocumentClick", (e) => {
       let t = !1;
       const o = e.composedPath();
       this._openMenuId && (o.some(
-        (r) => {
+        (s) => {
           var i;
-          return r instanceof HTMLElement && ((i = r.classList) == null ? void 0 : i.contains("sl-menu-wrapper"));
+          return s instanceof HTMLElement && ((i = s.classList) == null ? void 0 : i.contains("sl-menu-wrapper"));
         }
       ) || (this._openMenuId = null, t = !0)), this._isCodePickerOpen && (o.some(
-        (r) => {
+        (s) => {
           var i, a;
-          return r instanceof HTMLElement && (((i = r.classList) == null ? void 0 : i.contains("sl-code-menu-wrapper")) || ((a = r.classList) == null ? void 0 : a.contains("sl-code-picker-popover")));
+          return s instanceof HTMLElement && (((i = s.classList) == null ? void 0 : i.contains("sl-code-menu-wrapper")) || ((a = s.classList) == null ? void 0 : a.contains("sl-code-picker-popover")));
         }
       ) || (this._isCodePickerOpen = !1, t = !0)), this._isEmojiPickerOpen && (o.some(
-        (r) => {
+        (s) => {
           var i, a;
-          return r instanceof HTMLElement && (((i = r.classList) == null ? void 0 : i.contains("sl-emoji-wrapper")) || ((a = r.classList) == null ? void 0 : a.contains("sl-emoji-popover")));
+          return s instanceof HTMLElement && (((i = s.classList) == null ? void 0 : i.contains("sl-emoji-wrapper")) || ((a = s.classList) == null ? void 0 : a.contains("sl-emoji-popover")));
         }
       ) || (this._isEmojiPickerOpen = !1, t = !0)), t && this.render();
     });
-    d(this, "_handleDocumentKeydown", (e) => {
-      var t, o, s, r, i;
+    h(this, "_handleDocumentKeydown", (e) => {
+      var t, o, r, s, i;
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const c = ((t = e.composedPath) == null ? void 0 : t.call(e)[0]) || ((o = this.shadowRoot) == null ? void 0 : o.activeElement) || document.activeElement;
-        if (!(c instanceof HTMLInputElement || c instanceof HTMLTextAreaElement || !!(c != null && c.isContentEditable) || ((s = this.shadowRoot) == null ? void 0 : s.activeElement) instanceof HTMLInputElement || ((r = this.shadowRoot) == null ? void 0 : r.activeElement) instanceof HTMLTextAreaElement)) {
-          const p = (i = this.shadowRoot) == null ? void 0 : i.getElementById("sl-search-input");
-          p && (e.preventDefault(), p.focus());
+        const l = ((t = e.composedPath) == null ? void 0 : t.call(e)[0]) || ((o = this.shadowRoot) == null ? void 0 : o.activeElement) || document.activeElement;
+        if (!(l instanceof HTMLInputElement || l instanceof HTMLTextAreaElement || !!(l != null && l.isContentEditable) || ((r = this.shadowRoot) == null ? void 0 : r.activeElement) instanceof HTMLInputElement || ((s = this.shadowRoot) == null ? void 0 : s.activeElement) instanceof HTMLTextAreaElement)) {
+          const u = (i = this.shadowRoot) == null ? void 0 : i.getElementById("sl-search-input");
+          u && (e.preventDefault(), u.focus());
         }
       }
       if (e.key === "Escape") {
@@ -3643,8 +3840,8 @@ class He extends HTMLElement {
         this._openMenuId && (this._openMenuId = null, a = !0), this._isCodePickerOpen && (this._isCodePickerOpen = !1, a = !0), this._isEmojiPickerOpen && (this._isEmojiPickerOpen = !1, a = !0), this._isMediaModalOpen && (this._isMediaModalOpen = !1, a = !0), this._isImageModalOpen && (this._isImageModalOpen = !1, a = !0), this._searchQuery && (this._searchQuery = "", this._currentPage = 1, a = !0), a && this.render();
       }
     });
-    d(this, "_mediaModalError", null);
-    d(this, "_imageModalError", null);
+    h(this, "_mediaModalError", null);
+    h(this, "_imageModalError", null);
     this.attachShadow({ mode: "open" });
   }
   static get observedAttributes() {
@@ -3768,8 +3965,8 @@ class He extends HTMLElement {
       else if (e === "input-position" && (o === "top" || o === "bottom"))
         this._inputPosition = o;
       else if (e === "page-size" && o) {
-        const s = parseInt(o, 10);
-        this._pageSize = !isNaN(s) && s > 0 ? s : 10, this._currentPage = 1;
+        const r = parseInt(o, 10);
+        this._pageSize = !isNaN(r) && r > 0 ? r : 10, this._currentPage = 1;
       } else e === "title" ? this._title = o || "" : e === "term" ? this._term = o || "" : e === "order" ? this._order = o === "newest" ? "newest" : "oldest" : e === "hide-reactions" || e === "reactions" ? this._hideReactions = this.hasAttribute("hide-reactions") || this.getAttribute("reactions") === "false" : e === "hide-skin-tone" || e === "skin-tone" ? this._hideSkinTone = this.hasAttribute("hide-skin-tone") || this.getAttribute("skin-tone") === "false" : e === "hide-sorting" || e === "sorting" ? this._hideSorting = this.hasAttribute("hide-sorting") || this.getAttribute("sorting") === "false" : e === "hide-code-scroll" || e === "code-scroll" ? this._hideCodeScroll = this.hasAttribute("hide-code-scroll") || this.getAttribute("code-scroll") === "false" : e === "hide-preview" || e === "preview" ? this._hidePreview = this.hasAttribute("hide-preview") || this.getAttribute("preview") === "false" : e === "hide-search" || e === "search" ? this._hideSearch = this.hasAttribute("hide-search") || this.getAttribute("search") === "false" : e === "enable-moderation" || e === "moderation" ? (this._enableModeration = this.hasAttribute("enable-moderation") || this.getAttribute("moderation") === "true", this.isConnected && this._enableModeration && this._isOwner() && this.loadModerationList()) : (e === "enable-images" || e === "images") && (this._enableImages = this.hasAttribute("enable-images") || this.getAttribute("images") === "true");
       this.render();
     }
@@ -3791,7 +3988,7 @@ class He extends HTMLElement {
   initSkinTonePreference() {
     if (!(typeof window > "u"))
       try {
-        const e = localStorage.getItem(_e);
+        const e = localStorage.getItem(Ie);
         e !== null && (this._selectedSkinTone = e);
       } catch (e) {
         console.warn("🍃 [ScatterLeaf] localStorage inacessível para skin tones:", e);
@@ -3800,7 +3997,7 @@ class He extends HTMLElement {
   saveSkinTonePreference(e) {
     if (this._selectedSkinTone = e, typeof window < "u")
       try {
-        localStorage.setItem(_e, e);
+        localStorage.setItem(Ie, e);
       } catch (t) {
         console.warn("🍃 [ScatterLeaf] Erro ao salvar skin tone em localStorage:", t);
       }
@@ -3824,30 +4021,30 @@ class He extends HTMLElement {
   detectAndApplyAutoPalette() {
     if (!(typeof window > "u"))
       try {
-        const e = (A) => {
-          if (!A || A === "transparent" || A === "rgba(0, 0, 0, 0)")
+        const e = (M) => {
+          if (!M || M === "transparent" || M === "rgba(0, 0, 0, 0)")
             return null;
-          if (A.startsWith("#")) {
-            let T = A.slice(1);
-            if ((T.length === 3 || T.length === 4) && (T = T.split("").map((q) => q + q).join("")), T.length >= 6)
+          if (M.startsWith("#")) {
+            let I = M.slice(1);
+            if ((I.length === 3 || I.length === 4) && (I = I.split("").map((F) => F + F).join("")), I.length >= 6)
               return {
-                r: parseInt(T.substring(0, 2), 16),
-                g: parseInt(T.substring(2, 4), 16),
-                b: parseInt(T.substring(4, 6), 16)
+                r: parseInt(I.substring(0, 2), 16),
+                g: parseInt(I.substring(2, 4), 16),
+                b: parseInt(I.substring(4, 6), 16)
               };
           }
-          const j = A.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+          const j = M.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
           return j ? {
             r: parseInt(j[1], 10),
             g: parseInt(j[2], 10),
             b: parseInt(j[3], 10)
           } : null;
-        }, t = window.getComputedStyle(document.documentElement), o = window.getComputedStyle(document.body), s = this.parentElement || document.body, r = window.getComputedStyle(s), i = (A) => {
-          for (const j of A) {
-            const T = r.getPropertyValue(j).trim() || o.getPropertyValue(j).trim() || t.getPropertyValue(j).trim();
-            if (T) {
-              const q = e(T);
-              if (q) return q;
+        }, t = window.getComputedStyle(document.documentElement), o = window.getComputedStyle(document.body), r = this.parentElement || document.body, s = window.getComputedStyle(r), i = (M) => {
+          for (const j of M) {
+            const I = s.getPropertyValue(j).trim() || o.getPropertyValue(j).trim() || t.getPropertyValue(j).trim();
+            if (I) {
+              const F = e(I);
+              if (F) return F;
             }
           }
           return null;
@@ -3863,18 +4060,18 @@ class He extends HTMLElement {
           "--bg"
         ]);
         if (!a) {
-          let A = this;
-          for (; A; ) {
-            const j = window.getComputedStyle(A).backgroundColor, T = e(j);
-            if (T) {
-              a = T;
+          let M = this;
+          for (; M; ) {
+            const j = window.getComputedStyle(M).backgroundColor, I = e(j);
+            if (I) {
+              a = I;
               break;
             }
-            A = A.parentElement;
+            M = M.parentElement;
           }
         }
         a || (a = e(o.backgroundColor) || e(t.backgroundColor) || { r: 255, g: 255, b: 255 });
-        let c = i([
+        let l = i([
           "--sl-text",
           "--page-text",
           "--color-text",
@@ -3883,15 +4080,15 @@ class He extends HTMLElement {
           "--foreground",
           "--text"
         ]);
-        if (!c) {
-          let A = this;
-          for (; A; ) {
-            const j = window.getComputedStyle(A).color, T = e(j);
-            if (T) {
-              c = T;
+        if (!l) {
+          let M = this;
+          for (; M; ) {
+            const j = window.getComputedStyle(M).color, I = e(j);
+            if (I) {
+              l = I;
               break;
             }
-            A = A.parentElement;
+            M = M.parentElement;
           }
         }
         let n = i([
@@ -3904,19 +4101,19 @@ class He extends HTMLElement {
           "--brand"
         ]);
         if (!n) {
-          const A = document.querySelector("a");
-          A && (n = e(window.getComputedStyle(A).color));
+          const M = document.querySelector("a");
+          M && (n = e(window.getComputedStyle(M).color));
         }
-        const p = document.documentElement.classList.contains("dark") || document.body.classList.contains("dark") || document.documentElement.getAttribute("data-theme") === "dark" || document.body.getAttribute("data-theme") === "dark" || document.body.getAttribute("data-page-theme") === "midnight" || document.body.getAttribute("data-page-theme") === "slate" || document.body.getAttribute("data-page-theme") === "terminal", L = 0.2126 * a.r + 0.7152 * a.g + 0.0722 * a.b, u = p || L < 128;
-        c || (c = u ? { r: 230, g: 237, b: 243 } : { r: 28, g: 25, b: 23 }), n || (n = u ? { r: 88, g: 166, b: 255 } : { r: 146, g: 64, b: 14 });
-        let _, y, k, $, v, I, B;
-        if (u) {
-          const A = Math.min(255, Math.round(a.r + 15)), j = Math.min(255, Math.round(a.g + 18)), T = Math.min(255, Math.round(a.b + 22));
-          _ = `rgb(${A}, ${j}, ${T})`, y = "rgba(0, 0, 0, 0.35)", k = "rgba(255, 255, 255, 0.12)", $ = `rgba(${c.r}, ${c.g}, ${c.b}, 0.62)`, v = `rgb(${Math.min(255, n.r + 30)}, ${Math.min(255, n.g + 30)}, ${Math.min(255, n.b + 30)})`, I = `rgba(${n.r}, ${n.g}, ${n.b}, 0.16)`, B = `rgba(${n.r}, ${n.g}, ${n.b}, 0.35)`;
+        const u = document.documentElement.classList.contains("dark") || document.body.classList.contains("dark") || document.documentElement.getAttribute("data-theme") === "dark" || document.body.getAttribute("data-theme") === "dark" || document.body.getAttribute("data-page-theme") === "midnight" || document.body.getAttribute("data-page-theme") === "slate" || document.body.getAttribute("data-page-theme") === "terminal", L = 0.2126 * a.r + 0.7152 * a.g + 0.0722 * a.b, g = u || L < 128;
+        l || (l = g ? { r: 230, g: 237, b: 243 } : { r: 28, g: 25, b: 23 }), n || (n = g ? { r: 88, g: 166, b: 255 } : { r: 146, g: 64, b: 14 });
+        let $, x, E, w, b, A, R;
+        if (g) {
+          const M = Math.min(255, Math.round(a.r + 15)), j = Math.min(255, Math.round(a.g + 18)), I = Math.min(255, Math.round(a.b + 22));
+          $ = `rgb(${M}, ${j}, ${I})`, x = "rgba(0, 0, 0, 0.35)", E = "rgba(255, 255, 255, 0.12)", w = `rgba(${l.r}, ${l.g}, ${l.b}, 0.62)`, b = `rgb(${Math.min(255, n.r + 30)}, ${Math.min(255, n.g + 30)}, ${Math.min(255, n.b + 30)})`, A = `rgba(${n.r}, ${n.g}, ${n.b}, 0.16)`, R = `rgba(${n.r}, ${n.g}, ${n.b}, 0.35)`;
         } else
-          _ = "rgba(255, 255, 255, 0.96)", y = "rgba(0, 0, 0, 0.035)", k = "rgba(0, 0, 0, 0.12)", $ = `rgba(${c.r}, ${c.g}, ${c.b}, 0.65)`, v = `rgb(${n.r}, ${n.g}, ${n.b})`, I = `rgba(${n.r}, ${n.g}, ${n.b}, 0.12)`, B = `rgba(${n.r}, ${n.g}, ${n.b}, 0.28)`;
-        const U = `rgb(${n.r}, ${n.g}, ${n.b})`, G = 0.2126 * n.r + 0.7152 * n.g + 0.0722 * n.b > 140 ? u ? "#0f172a" : "#18181b" : "#ffffff";
-        this.style.setProperty("--sl-bg", `rgb(${a.r}, ${a.g}, ${a.b})`), this.style.setProperty("--sl-surface", _), this.style.setProperty("--sl-tab-bg", y), this.style.setProperty("--sl-border", k), this.style.setProperty("--sl-text", `rgb(${c.r}, ${c.g}, ${c.b})`), this.style.setProperty("--sl-text-muted", $), this.style.setProperty("--sl-accent", U), this.style.setProperty("--sl-accent-hover", U), this.style.setProperty("--sl-accent-contrast", G), this.style.setProperty("--sl-mention-color", v), this.style.setProperty("--sl-mention-bg", I), this.style.setProperty("--sl-mention-border", B), u ? (this.style.setProperty("--sl-btn-primary-bg", "#1f6feb"), this.style.setProperty("--sl-btn-primary-hover", "#388bfd")) : (this.style.setProperty("--sl-btn-primary-bg", U), this.style.setProperty("--sl-btn-primary-hover", U));
+          $ = "rgba(255, 255, 255, 0.96)", x = "rgba(0, 0, 0, 0.035)", E = "rgba(0, 0, 0, 0.12)", w = `rgba(${l.r}, ${l.g}, ${l.b}, 0.65)`, b = `rgb(${n.r}, ${n.g}, ${n.b})`, A = `rgba(${n.r}, ${n.g}, ${n.b}, 0.12)`, R = `rgba(${n.r}, ${n.g}, ${n.b}, 0.28)`;
+        const H = `rgb(${n.r}, ${n.g}, ${n.b})`, K = 0.2126 * n.r + 0.7152 * n.g + 0.0722 * n.b > 140 ? g ? "#0f172a" : "#18181b" : "#ffffff";
+        this.style.setProperty("--sl-bg", `rgb(${a.r}, ${a.g}, ${a.b})`), this.style.setProperty("--sl-surface", $), this.style.setProperty("--sl-tab-bg", x), this.style.setProperty("--sl-border", E), this.style.setProperty("--sl-text", `rgb(${l.r}, ${l.g}, ${l.b})`), this.style.setProperty("--sl-text-muted", w), this.style.setProperty("--sl-accent", H), this.style.setProperty("--sl-accent-hover", H), this.style.setProperty("--sl-accent-contrast", K), this.style.setProperty("--sl-mention-color", b), this.style.setProperty("--sl-mention-bg", A), this.style.setProperty("--sl-mention-border", R), g ? (this.style.setProperty("--sl-btn-primary-bg", "#1f6feb"), this.style.setProperty("--sl-btn-primary-hover", "#388bfd")) : (this.style.setProperty("--sl-btn-primary-bg", H), this.style.setProperty("--sl-btn-primary-hover", H));
       } catch (e) {
         console.warn("🍃 [ScatterLeaf] Erro ao auto-computar paleta do tema:", e);
       }
@@ -3951,7 +4148,7 @@ class He extends HTMLElement {
     ].forEach((t) => this.style.removeProperty(t));
   }
   initBrokerClient() {
-    this._broker ? this._brokerClient = new Me(this._broker, () => this._authToken) : (this._brokerClient = null, this._isBrokerConnected = !1);
+    this._broker ? this._brokerClient = new Ue(this._broker, () => this._authToken) : (this._brokerClient = null, this._isBrokerConnected = !1);
   }
   /**
    * Recupera sessão de autenticação prévia salva no sessionStorage
@@ -3995,10 +4192,10 @@ class He extends HTMLElement {
     }
     try {
       this._isLoading = !0, this.render();
-      const t = window.location.origin + window.location.pathname, o = await this._brokerClient.exchangeOAuthCode(e, t), s = await this._brokerClient.fetchGitHubUserProfile(o);
-      this._authToken = o, this._currentUser = s, sessionStorage.setItem("scatterleaf_token", o), sessionStorage.setItem("scatterleaf_user", JSON.stringify(s)), await this.loadComments(), this._enableModeration && this._isOwner() && await this.loadModerationList(), this._isLoading = !1, this.render(), this.dispatchEvent(
+      const t = window.location.origin + window.location.pathname, o = await this._brokerClient.exchangeOAuthCode(e, t), r = await this._brokerClient.fetchGitHubUserProfile(o);
+      this._authToken = o, this._currentUser = r, sessionStorage.setItem("scatterleaf_token", o), sessionStorage.setItem("scatterleaf_user", JSON.stringify(r)), await this.loadComments(), this._enableModeration && this._isOwner() && await this.loadModerationList(), this._isLoading = !1, this.render(), this.dispatchEvent(
         new CustomEvent("scatterleaf-login", {
-          detail: { user: s },
+          detail: { user: r },
           bubbles: !0,
           composed: !0
         })
@@ -4031,11 +4228,11 @@ Do you want to simulate a local test login (@demo-reader)?`
       }
       return;
     }
-    const e = encodeURIComponent(window.location.origin + window.location.pathname), t = encodeURIComponent("read:user"), o = `https://github.com/login/oauth/authorize?client_id=${this._clientId}&scope=${t}&redirect_uri=${e}`, s = 600, r = 700, i = window.screen.width / 2 - s / 2, a = window.screen.height / 2 - r / 2;
+    const e = encodeURIComponent(window.location.origin + window.location.pathname), t = encodeURIComponent("read:user"), o = `https://github.com/login/oauth/authorize?client_id=${this._clientId}&scope=${t}&redirect_uri=${e}`, r = 600, s = 700, i = window.screen.width / 2 - r / 2, a = window.screen.height / 2 - s / 2;
     window.open(
       o,
       "scatterleaf-oauth-popup",
-      `width=${s},height=${r},top=${a},left=${i},scrollbars=yes,status=yes`
+      `width=${r},height=${s},top=${a},left=${i},scrollbars=yes,status=yes`
     );
   }
   /**
@@ -4053,7 +4250,7 @@ Do you want to simulate a local test login (@demo-reader)?`
    * Identifica se um erro lançado é decorrente de falha de autenticação/token expirado
    */
   isAuthError(e) {
-    return e instanceof fe ? !0 : e instanceof Error ? /bad credentials|unauthorized|sessão expirada|http 401/i.test(e.message) : !1;
+    return e instanceof _e ? !0 : e instanceof Error ? /bad credentials|unauthorized|sessão expirada|http 401/i.test(e.message) : !1;
   }
   /**
    * Trata expiração de token (HTTP 401 / Bad credentials).
@@ -4129,7 +4326,7 @@ Do you want to simulate a local test login (@demo-reader)?`
         await this._brokerClient.removeModeration(this._repo, e), await this.loadModerationList();
         const o = this._expandedModCategory;
         o && this._moderatedUsers.filter(
-          (r) => r.action === (o === "ban" ? "ban" : "restrict_media")
+          (s) => s.action === (o === "ban" ? "ban" : "restrict_media")
         ).length === 0 && (this._expandedModCategory = null, this.render());
       } catch (o) {
         if (this.isAuthError(o)) {
@@ -4153,11 +4350,11 @@ Do you want to simulate a local test login (@demo-reader)?`
       if (this._brokerClient || this.initBrokerClient(), this._brokerClient) {
         const t = await this._brokerClient.discover(this._repo, this._category);
         this._repositoryId = t.repositoryId, this._categoryId = ((e = t.defaultCategory) == null ? void 0 : e.id) || null;
-        const o = this.getCurrentTerm(), s = await this._brokerClient.fetchDiscussions(this._repo, o);
-        s.discussion && (this._discussionId = s.discussion.id), this._comments = (s.comments || []).map((r) => ({
-          ...r,
-          originalLang: r.originalLang || this.detectTextLanguage(r.body),
-          replies: (r.replies || []).map((i) => ({
+        const o = this.getCurrentTerm(), r = await this._brokerClient.fetchDiscussions(this._repo, o);
+        r.discussion && (this._discussionId = r.discussion.id), this._comments = (r.comments || []).map((s) => ({
+          ...s,
+          originalLang: s.originalLang || this.detectTextLanguage(s.body),
+          replies: (s.replies || []).map((i) => ({
             ...i,
             originalLang: i.originalLang || this.detectTextLanguage(i.body)
           }))
@@ -4172,8 +4369,8 @@ Do you want to simulate a local test login (@demo-reader)?`
     }
   }
   loadMockComments() {
-    const e = this.currentLang, t = e === "pt", o = e === "es", s = this.getCurrentTerm().toLowerCase();
-    if (s.includes("obsidian")) {
+    const e = this.currentLang, t = e === "pt", o = e === "es", r = this.getCurrentTerm().toLowerCase();
+    if (r.includes("obsidian")) {
       this._comments = [
         {
           id: "obs-1",
@@ -4238,7 +4435,7 @@ Do you want to simulate a local test login (@demo-reader)?`
       ];
       return;
     }
-    if (s.includes("writing-technical-articles")) {
+    if (r.includes("writing-technical-articles")) {
       this._comments = [
         {
           id: "write-1",
@@ -4514,78 +4711,78 @@ Do you want to simulate a local test login (@demo-reader)?`
   parseMarkdown(e) {
     if (!e) return "";
     const t = [], o = "SLCODEBLOCKTOKEN";
-    let r = e.replace(
+    let s = e.replace(
       /```([a-zA-Z0-9_-]*)\r?\n?([\s\S]*?)```/g,
-      (c, n, p) => {
-        const L = (n || "code").trim().toLowerCase(), y = p.replace(/^\n+|\n+$/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(/\r?\n/), k = y.map(
-          (V, D) => `<span class="sl-code-line"><span class="sl-line-num">${D + 1}</span><span class="sl-line-code">${V || " "}</span></span>`
-        ).join(""), $ = y.length > 20, v = this.currentLang === "pt", I = v ? "Copiar" : "Copy", B = v ? "Copiar código" : "Copy code", U = v ? "Rolar para cima" : "Scroll up", F = v ? "Rolar para baixo" : "Scroll down", G = $ ? `${L} · ${y.length} ${v ? "linhas" : "lines"}` : L, A = v ? `Mostrar todas as ${y.length} linhas` : `Show all ${y.length} lines`, j = $ && !this._hideCodeScroll ? `
-            <div class="sl-code-scroll-controls" aria-label="${v ? "Navegação do código" : "Code navigation"}">
-              <button type="button" class="sl-code-scroll-btn sl-scroll-up" title="${U}" aria-label="${U}">
+      (l, n, u) => {
+        const L = Ae(n), x = u.replace(/^\n+|\n+$/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").split(/\r?\n/), E = x.map(
+          (Z, O) => `<span class="sl-code-line"><span class="sl-line-num">${O + 1}</span><span class="sl-line-code">${Z || " "}</span></span>`
+        ).join(""), w = x.length > 20, b = this.currentLang === "pt", A = b ? "Copiar" : "Copy", R = b ? "Copiar código" : "Copy code", H = b ? "Rolar para cima" : "Scroll up", D = b ? "Rolar para baixo" : "Scroll down", K = w ? `${L} · ${x.length} ${b ? "linhas" : "lines"}` : L, M = b ? `Mostrar todas as ${x.length} linhas` : `Show all ${x.length} lines`, j = w && !this._hideCodeScroll ? `
+            <div class="sl-code-scroll-controls" aria-label="${b ? "Navegação do código" : "Code navigation"}">
+              <button type="button" class="sl-code-scroll-btn sl-scroll-up" title="${H}" aria-label="${H}">
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
                   <path d="M8 3.5a.75.75 0 0 1 .53.22l4.5 4.5a.75.75 0 0 1-1.06 1.06L8 5.31 4.03 9.28a.75.75 0 0 1-1.06-1.06l4.5-4.5A.75.75 0 0 1 8 3.5Z"/>
                 </svg>
               </button>
-              <button type="button" class="sl-code-scroll-btn sl-scroll-down" title="${F}" aria-label="${F}">
+              <button type="button" class="sl-code-scroll-btn sl-scroll-down" title="${D}" aria-label="${D}">
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
                   <path d="M8 12.5a.75.75 0 0 1-.53-.22l-4.5-4.5a.75.75 0 0 1 1.06-1.06L8 10.69l3.97-3.97a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-.53.22Z"/>
                 </svg>
               </button>
             </div>
             <div class="sl-code-expand-bar">
-              <button type="button" class="sl-code-expand-btn" data-lines="${y.length}">
+              <button type="button" class="sl-code-expand-btn" data-lines="${x.length}">
                 <span>↕</span>
-                <span class="sl-expand-text">${A}</span>
+                <span class="sl-expand-text">${M}</span>
               </button>
             </div>
-          ` : "", T = `
-          <div class="sl-code-block ${$ ? "sl-code-block-long sl-collapsed" : ""}" data-lang="${L}">
+          ` : "", I = `
+          <div class="sl-code-block ${w ? "sl-code-block-long sl-collapsed" : ""}" data-lang="${L}">
             <div class="sl-code-header">
-              <span class="sl-code-badge">${G}</span>
-              <button type="button" class="sl-code-copy-btn" title="${B}" aria-label="${B}">
+              <span class="sl-code-badge">${K}</span>
+              <button type="button" class="sl-code-copy-btn" title="${R}" aria-label="${R}">
                 <svg class="sl-copy-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
                   <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path>
                   <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
                 </svg>
-                <span class="sl-copy-text">${I}</span>
+                <span class="sl-copy-text">${A}</span>
               </button>
             </div>
-            <pre class="sl-code-pre"><code class="sl-code-body">${k}</code></pre>
+            <pre class="sl-code-pre"><code class="sl-code-body">${E}</code></pre>
             ${j}
           </div>
-        `.trim(), q = t.length;
-        return t.push(T), `${o}${q}ENDTOKEN`;
+        `.trim(), F = t.length;
+        return t.push(I), `${o}${F}ENDTOKEN`;
       }
     ).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    r = r.replace(/`([^`]+)`/g, '<code class="sl-inline-code">$1</code>'), r = r.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"), r = r.replace(/__([^_]+)__/g, "<strong>$1</strong>"), r = r.replace(/\*([^*]+)\*/g, "<em>$1</em>"), r = r.replace(/_([^_]+)_/g, "<em>$1</em>"), r = r.replace(/~~([^~]+)~~/g, "<del>$1</del>"), r = r.replace(
+    s = s.replace(/`([^`]+)`/g, '<code class="sl-inline-code">$1</code>'), s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"), s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>"), s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>"), s = s.replace(/_([^_]+)_/g, "<em>$1</em>"), s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>"), s = s.replace(
       /!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/)[^\s)]+)\)/g,
-      (c, n, p) => {
-        const L = X(p);
-        return L.safe ? `<img src="${p}" alt="${n}" class="sl-embedded-img" loading="lazy" />` : `<span class="sl-blocked-media-notice" title="${L.reason || "Conteúdo potencialmente sensível"}">⚠️ [Mídia bloqueada: filtro de conteúdo sensível / link não seguro]</span>`;
+      (l, n, u) => {
+        const L = V(u);
+        return L.safe ? `<img src="${u}" alt="${n}" class="sl-embedded-img" loading="lazy" />` : `<span class="sl-blocked-media-notice" title="${L.reason || "Conteúdo potencialmente sensível"}">⚠️ [Mídia bloqueada: filtro de conteúdo sensível / link não seguro]</span>`;
       }
     );
-    const i = [], a = (c) => {
+    const i = [], a = (l) => {
       const n = i.length;
-      return i.push(c), `SLANCHORTOKEN${n}ENDTOKEN`;
+      return i.push(l), `SLANCHORTOKEN${n}ENDTOKEN`;
     };
-    return r = r.replace(
+    return s = s.replace(
       /\[([^\]]+)\]\(([^)]+)\)/g,
-      (c, n, p) => {
-        const L = p.trim();
+      (l, n, u) => {
+        const L = u.trim();
         return /^(https?:\/\/|mailto:|\/|#)/i.test(L) ? a(`<a href="${L}" target="_blank" rel="noopener noreferrer">${n}</a>`) : n;
       }
-    ), r = r.replace(
+    ), s = s.replace(
       /(^|[^"'])(https?:\/\/[^\s<]+)/g,
-      (c, n, p) => `${n}${a(`<a href="${p}" target="_blank" rel="noopener noreferrer">${p}</a>`)}`
-    ), r = r.replace(/<code\b[^>]*>[\s\S]*?<\/code>|<[^>]+>/g, (c) => a(c)), r = r.replace(
+      (l, n, u) => `${n}${a(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}`
+    ), s = s.replace(/<code\b[^>]*>[\s\S]*?<\/code>|<[^>]+>/g, (l) => a(l)), s = s.replace(
       /(^|[\s(>]|SLANCHORTOKEN\d+ENDTOKEN)@([a-zA-Z0-9-_]+)/g,
       '$1<a href="https://github.com/$2" target="_blank" rel="noopener noreferrer" class="sl-mention">@$2</a>'
-    ), i.forEach((c, n) => {
-      r = r.replace(`SLANCHORTOKEN${n}ENDTOKEN`, () => c);
-    }), r = r.replace(/\n\n/g, "</p><p>"), r = r.replace(/\n/g, "<br />"), t.forEach((c, n) => {
-      const p = `${o}${n}ENDTOKEN`;
-      r = r.replace(new RegExp(`<p>\\s*${p}\\s*<\\/p>`, "g"), c), r = r.replace(new RegExp(p, "g"), c);
-    }), `<p>${r}</p>`;
+    ), i.forEach((l, n) => {
+      s = s.replace(`SLANCHORTOKEN${n}ENDTOKEN`, () => l);
+    }), s = s.replace(/\n\n/g, "</p><p>"), s = s.replace(/\n/g, "<br />"), t.forEach((l, n) => {
+      const u = `${o}${n}ENDTOKEN`;
+      s = s.replace(new RegExp(`<p>\\s*${u}\\s*<\\/p>`, "g"), l), s = s.replace(new RegExp(u, "g"), l);
+    }), `<p>${s}</p>`;
   }
   /**
    * Formata datas de maneira inteligente, contextual e regionalizada (Intl API)
@@ -4597,49 +4794,49 @@ Do you want to simulate a local test login (@demo-reader)?`
     const t = new Date(e);
     if (isNaN(t.getTime()))
       return { relative: e, full: e };
-    const o = typeof navigator < "u" && navigator.language ? navigator.language : this.currentLang === "pt" ? "pt-BR" : "en-US", s = new Intl.DateTimeFormat(o, {
+    const o = typeof navigator < "u" && navigator.language ? navigator.language : this.currentLang === "pt" ? "pt-BR" : "en-US", r = new Intl.DateTimeFormat(o, {
       dateStyle: "medium",
       timeStyle: "short"
-    }).format(t), r = Math.floor((Date.now() - t.getTime()) / 1e3), i = this.currentLang, a = i === "pt", c = i === "es";
-    if (r < 60)
+    }).format(t), s = Math.floor((Date.now() - t.getTime()) / 1e3), i = this.currentLang, a = i === "pt", l = i === "es";
+    if (s < 60)
       return {
-        relative: a ? "agora mesmo" : c ? "ahora mismo" : "just now",
-        full: s
+        relative: a ? "agora mesmo" : l ? "ahora mismo" : "just now",
+        full: r
       };
-    if (r < 3600) {
-      const p = Math.floor(r / 60);
+    if (s < 3600) {
+      const u = Math.floor(s / 60);
       return {
-        relative: a ? `há ${p} ${p === 1 ? "minuto" : "minutos"}` : c ? `hace ${p} ${p === 1 ? "minuto" : "minutos"}` : `${p} ${p === 1 ? "minute" : "minutes"} ago`,
-        full: s
-      };
-    }
-    if (r < 86400) {
-      const p = Math.floor(r / 3600);
-      return {
-        relative: a ? `há ${p} ${p === 1 ? "hora" : "horas"}` : c ? `hace ${p} ${p === 1 ? "hora" : "horas"}` : `${p} ${p === 1 ? "hour" : "hours"} ago`,
-        full: s
+        relative: a ? `há ${u} ${u === 1 ? "minuto" : "minutos"}` : l ? `hace ${u} ${u === 1 ? "minuto" : "minutos"}` : `${u} ${u === 1 ? "minute" : "minutes"} ago`,
+        full: r
       };
     }
-    if (r < 604800) {
-      const p = Math.floor(r / 86400);
+    if (s < 86400) {
+      const u = Math.floor(s / 3600);
       return {
-        relative: a ? `há ${p} ${p === 1 ? "dia" : "dias"}` : c ? `hace ${p} ${p === 1 ? "día" : "días"}` : `${p} ${p === 1 ? "day" : "days"} ago`,
-        full: s
+        relative: a ? `há ${u} ${u === 1 ? "hora" : "horas"}` : l ? `hace ${u} ${u === 1 ? "hora" : "horas"}` : `${u} ${u === 1 ? "hour" : "hours"} ago`,
+        full: r
+      };
+    }
+    if (s < 604800) {
+      const u = Math.floor(s / 86400);
+      return {
+        relative: a ? `há ${u} ${u === 1 ? "dia" : "dias"}` : l ? `hace ${u} ${u === 1 ? "día" : "días"}` : `${u} ${u === 1 ? "day" : "days"} ago`,
+        full: r
       };
     }
     return { relative: new Intl.DateTimeFormat(o, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric"
-    }).format(t), full: s };
+    }).format(t), full: r };
   }
   /**
    * Detector heurístico ultrarrápido de idioma do texto do comentário (para voz poliglota e tradução)
    */
   detectTextLanguage(e) {
     if (!e || e.trim().length === 0) return this._lang;
-    const t = e.toLowerCase().replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "").replace(/@\w+/g, ""), o = (t.match(/\b(o|a|os|as|de|do|da|em|um|uma|para|com|não|que|isso|este|esta|muito|bom|bem|projeto|comentário|genial|manteiga|artigo|leitura)\b/g) || []).length * 2 + (t.match(/[ãõéêáàçíú]/g) || []).length * 3, s = (t.match(/\b(the|and|this|is|that|with|for|you|have|not|but|from|are|was|they|will|all|would|there|what|out|about|who|get|which|go|me|when|make|can|like|time|no|just|know|take|people|into|year|your|good|some|could|them|see|other|than|then|now|look|only|come|its|over|think|also|back|after|use|two|how|our|work|first|well|way|even|new|want|because|any|these|give|day|most|us|welcome|native|having|scroll|stutter)\b/g) || []).length * 2, r = (t.match(/\b(el|la|los|las|de|del|en|un|una|por|con|para|esto|este|esta|muy|bien|es|son|pero|como|más|sus|le|ya|o|fue|ha|sí|porque|cuando|sin|sobre|ser|tiene|también|me|hasta|hay|donde|quien|desde|todo|nos|durante|todos|uno|les|ni|contra|otros|ese|eso|ante|ellos|mí|antes|algunos|qué|unos|yo|otro|otras|otra|él|tanto|esa|estos|mucho|quienes|nada|muchos|cual|poco|ella|estar|estas|algunas|algo|nosotros|queda|excelente|artículos)\b/g) || []).length * 2 + (t.match(/[¿¡ñ]/g) || []).length * 4, i = (t.match(/\b(le|la|les|de|du|des|en|et|un|une|pour|avec|dans|que|qui|est|sont|sur|ce|cette|ces|mais|ou|donc|or|ni|car|très|bien)\b/g) || []).length * 2 + (t.match(/[œçèêàâôûëï]/g) || []).length * 3, a = Math.max(o, s, r, i);
-    return a < 2 ? this.currentLang : a === o ? "pt" : a === s ? "en" : a === r ? "es" : a === i ? "fr" : this.currentLang;
+    const t = e.toLowerCase().replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "").replace(/@\w+/g, ""), o = (t.match(/\b(o|a|os|as|de|do|da|em|um|uma|para|com|não|que|isso|este|esta|muito|bom|bem|projeto|comentário|genial|manteiga|artigo|leitura)\b/g) || []).length * 2 + (t.match(/[ãõéêáàçíú]/g) || []).length * 3, r = (t.match(/\b(the|and|this|is|that|with|for|you|have|not|but|from|are|was|they|will|all|would|there|what|out|about|who|get|which|go|me|when|make|can|like|time|no|just|know|take|people|into|year|your|good|some|could|them|see|other|than|then|now|look|only|come|its|over|think|also|back|after|use|two|how|our|work|first|well|way|even|new|want|because|any|these|give|day|most|us|welcome|native|having|scroll|stutter)\b/g) || []).length * 2, s = (t.match(/\b(el|la|los|las|de|del|en|un|una|por|con|para|esto|este|esta|muy|bien|es|son|pero|como|más|sus|le|ya|o|fue|ha|sí|porque|cuando|sin|sobre|ser|tiene|también|me|hasta|hay|donde|quien|desde|todo|nos|durante|todos|uno|les|ni|contra|otros|ese|eso|ante|ellos|mí|antes|algunos|qué|unos|yo|otro|otras|otra|él|tanto|esa|estos|mucho|quienes|nada|muchos|cual|poco|ella|estar|estas|algunas|algo|nosotros|queda|excelente|artículos)\b/g) || []).length * 2 + (t.match(/[¿¡ñ]/g) || []).length * 4, i = (t.match(/\b(le|la|les|de|du|des|en|et|un|une|pour|avec|dans|que|qui|est|sont|sur|ce|cette|ces|mais|ou|donc|or|ni|car|très|bien)\b/g) || []).length * 2 + (t.match(/[œçèêàâôûëï]/g) || []).length * 3, a = Math.max(o, r, s, i);
+    return a < 2 ? this.currentLang : a === o ? "pt" : a === r ? "en" : a === s ? "es" : a === i ? "fr" : this.currentLang;
   }
   getVisitorLang() {
     return this.currentLang;
@@ -4661,11 +4858,11 @@ Do you want to simulate a local test login (@demo-reader)?`
   }
   async toggleTranslate(e) {
     const t = (L) => {
-      for (const u of L) {
-        if (u.id === e) return u;
-        if (u.replies) {
-          const _ = t(u.replies);
-          if (_) return _;
+      for (const g of L) {
+        if (g.id === e) return g;
+        if (g.replies) {
+          const $ = t(g.replies);
+          if ($) return $;
         }
       }
       return null;
@@ -4679,7 +4876,7 @@ Do you want to simulate a local test login (@demo-reader)?`
       o.isShowingTranslation = !0, this.render();
       return;
     }
-    const s = this.currentLang, r = s === "pt", a = r ? "pt" : s === "es" ? "es" : "en", p = r ? {
+    const r = this.currentLang, s = r === "pt", a = s ? "pt" : r === "es" ? "es" : "en", u = s ? {
       1: "Welcome to **ScatterLeaf**! 🍃 This is a native comment rendered directly via Shadow DOM, with zero iframes and Markdown support.",
       "1-1": "@vault-author Isso é genial! Ter Shadow DOM nativo deixa a rolagem suave como manteiga, sem nenhum engasgo de iframe.",
       "1-2": "@sarah-eng Exactly! Page scrolling does not suffer from visual jumping caused by iframe resizing.",
@@ -4690,18 +4887,18 @@ Do you want to simulate a local test login (@demo-reader)?`
       "1-2": "@sarah-eng Exato! A rolagem da página não sofre com os pulos visuais de redimensionamento do iframe.",
       2: "Excellent project! The Warm Paper (**Cream**) theme looks phenomenal for reading long articles."
     };
-    if (p[e]) {
-      o.translatedBody = p[e], o.isShowingTranslation = !0, this.render();
+    if (u[e]) {
+      o.translatedBody = u[e], o.isShowingTranslation = !0, this.render();
       return;
     }
     this._isTranslatingId = e, this.render();
     try {
-      const L = o.originalLang || this.detectTextLanguage(o.body), u = o.body.replace(/[#*`_~]/g, ""), y = await (await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(u.slice(0, 500))}&langpair=${L}|${a}`
+      const L = o.originalLang || this.detectTextLanguage(o.body), g = o.body.replace(/[#*`_~]/g, ""), x = await (await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(g.slice(0, 500))}&langpair=${L}|${a}`
       )).json();
-      y && y.responseData && y.responseData.translatedText ? o.translatedBody = y.responseData.translatedText : o.translatedBody = r ? `[Tradução]: ${o.body}` : `[Translation]: ${o.body}`;
+      x && x.responseData && x.responseData.translatedText ? o.translatedBody = x.responseData.translatedText : o.translatedBody = s ? `[Tradução]: ${o.body}` : `[Translation]: ${o.body}`;
     } catch (L) {
-      console.warn("🍃 [ScatterLeaf] Erro na tradução automática:", L), o.translatedBody = r ? `[Tradução]: ${o.body}` : `[Translation]: ${o.body}`;
+      console.warn("🍃 [ScatterLeaf] Erro na tradução automática:", L), o.translatedBody = s ? `[Tradução]: ${o.body}` : `[Translation]: ${o.body}`;
     } finally {
       this._isTranslatingId = null, o.isShowingTranslation = !0, this.render();
     }
@@ -4718,7 +4915,7 @@ Do you want to simulate a local test login (@demo-reader)?`
       return;
     }
     window.speechSynthesis.cancel(), this._speakingId = e, this.render();
-    const r = t.replace(/```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)/g, "").replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "link").replace(/\s+/g, " ").trim() || (this._lang === "pt" ? "Este comentário contém apenas um bloco de código." : "This comment contains only a code block."), i = new SpeechSynthesisUtterance(r), c = o && {
+    const s = t.replace(/```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)/g, "").replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "link").replace(/\s+/g, " ").trim() || (this._lang === "pt" ? "Este comentário contém apenas um bloco de código." : "This comment contains only a code block."), i = new SpeechSynthesisUtterance(s), l = o && {
       pt: "pt-BR",
       en: "en-US",
       es: "es-ES",
@@ -4726,9 +4923,9 @@ Do you want to simulate a local test login (@demo-reader)?`
       de: "de-DE",
       it: "it-IT"
     }[o] || o || (this._lang === "pt" ? "pt-BR" : "en-US");
-    if (i.lang = c, "speechSynthesis" in window) {
-      const n = window.speechSynthesis.getVoices(), p = c.slice(0, 2).toLowerCase(), L = n.find(
-        (u) => u.lang.replace("_", "-").toLowerCase().startsWith(p)
+    if (i.lang = l, "speechSynthesis" in window) {
+      const n = window.speechSynthesis.getVoices(), u = l.slice(0, 2).toLowerCase(), L = n.find(
+        (g) => g.lang.replace("_", "-").toLowerCase().startsWith(u)
       );
       L && (i.voice = L);
     }
@@ -4741,17 +4938,17 @@ Do you want to simulate a local test login (@demo-reader)?`
   render() {
     if (!this.shadowRoot || !this.isConnected) return;
     const e = this._comments.reduce(
-      (r, i) => {
+      (s, i) => {
         var a;
-        return r + 1 + (((a = i.replies) == null ? void 0 : a.length) || 0);
+        return s + 1 + (((a = i.replies) == null ? void 0 : a.length) || 0);
       },
       0
-    ), t = this.currentLang === "pt" ? "Comentários" : "Comments", o = this.renderComposer(), s = this._isLoading ? `<div style="text-align: center; padding: 2.5rem; color: var(--sl-text-muted);">
+    ), t = this.currentLang === "pt" ? "Comentários" : "Comments", o = this.renderComposer(), r = this._isLoading ? `<div style="text-align: center; padding: 2.5rem; color: var(--sl-text-muted);">
            <span style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; animation: spin 1s infinite linear;">🍃</span>
            ${this.currentLang === "pt" ? "Carregando notas na brisa..." : "Floating notes in the breeze..."}
          </div>` : this.renderCommentsList();
     this.shadowRoot.innerHTML = `
-      <style>${Se}</style>
+      <style>${Oe}</style>
       <div class="sl-container" part="container">
         <header class="sl-header" part="header">
           <div class="sl-header-left">
@@ -4774,7 +4971,7 @@ Do you want to simulate a local test login (@demo-reader)?`
         ${this._inputPosition === "top" ? o : ""}
         ${this.renderCommentsToolbar()}
         ${this.renderModerationBar()}
-        ${s}
+        ${r}
         ${this._inputPosition === "bottom" ? o : ""}
       </div>
       ${this._isMediaModalOpen ? this.renderMediaModal() : ""}
@@ -4786,7 +4983,7 @@ Do you want to simulate a local test login (@demo-reader)?`
    * Renderiza o Modal Seguro de Inserção de GIFs (Anti-NSFW)
    */
   renderMediaModal() {
-    const e = this.currentLang === "pt", t = e ? "Inserir GIF" : "Insert GIF", o = e ? "Filtro Anti-NSFW ativo: URLs passam por validação estrita de segurança e integridade." : "Anti-NSFW filter active: URLs undergo strict security and integrity checks.", s = e ? "URL do GIF (HTTPS obrigatório):" : "GIF URL (Strict HTTPS):", r = e ? "Descrição do GIF / Alt text (Opcional):" : "GIF description / Alt text (Optional):", i = e ? "Cancelar" : "Cancel", a = e ? "Inserir GIF" : "Insert GIF", c = le();
+    const e = this.currentLang === "pt", t = e ? "Inserir GIF" : "Insert GIF", o = e ? "Filtro Anti-NSFW ativo: URLs passam por validação estrita de segurança e integridade." : "Anti-NSFW filter active: URLs undergo strict security and integrity checks.", r = e ? "URL do GIF (HTTPS obrigatório):" : "GIF URL (Strict HTTPS):", s = e ? "Descrição do GIF / Alt text (Opcional):" : "GIF description / Alt text (Optional):", i = e ? "Cancelar" : "Cancel", a = e ? "Inserir GIF" : "Insert GIF", l = ge();
     return `
       <div class="sl-modal-backdrop" id="media-modal-backdrop">
         <div class="sl-modal-box" role="dialog" aria-modal="true" aria-labelledby="sl-media-modal-title">
@@ -4805,7 +5002,7 @@ Do you want to simulate a local test login (@demo-reader)?`
 
             <!-- Inserção por URL segura -->
             <div class="sl-modal-input-group">
-              <label class="sl-modal-label" for="media-url-input">${s}</label>
+              <label class="sl-modal-label" for="media-url-input">${r}</label>
               <input
                 type="url"
                 class="sl-modal-input"
@@ -4822,7 +5019,7 @@ Do you want to simulate a local test login (@demo-reader)?`
 
             <!-- Descrição / Alt Text -->
             <div class="sl-modal-input-group">
-              <label class="sl-modal-label" for="media-alt-input">${r}</label>
+              <label class="sl-modal-label" for="media-alt-input">${s}</label>
               <input
                 type="text"
                 class="sl-modal-input"
@@ -4841,10 +5038,10 @@ Do you want to simulate a local test login (@demo-reader)?`
               ${this._mediaModalSuccess ? `<span class="sl-modal-success-badge">✓ ${this.escapeHtml(this._mediaModalSuccess)}</span>` : ""}
             </div>
 
-            ${c.length > 0 ? `
+            ${l.length > 0 ? `
               <div class="sl-modal-recents">
                 <div class="sl-modal-recents-header">
-                  <span>${e ? `Seus GIFs Recentes (${c.length}/24):` : `Your Recent GIFs (${c.length}/24):`}</span>
+                  <span>${e ? `Seus GIFs Recentes (${l.length}/24):` : `Your Recent GIFs (${l.length}/24):`}</span>
                   ${this._isConfirmingClearGifs ? `
                     <div class="sl-confirm-clear-box">
                       <span class="sl-confirm-clear-text">${e ? "Limpar todos?" : "Clear all?"}</span>
@@ -4865,7 +5062,7 @@ Do you want to simulate a local test login (@demo-reader)?`
                   `}
                 </div>
                 <div class="sl-modal-recents-grid ${this._isManagingRecentGifs ? "sl-managing-recents" : ""}">
-                  ${c.map(
+                  ${l.map(
       (n) => `
                     <div class="sl-recent-gif-wrapper">
                       <button type="button" class="sl-recent-gif-item" data-url="${this.escapeHtml(n.url)}" data-alt="${this.escapeHtml(n.alt || "")}" title="${this.escapeHtml(n.alt || n.url)}">
@@ -4902,7 +5099,7 @@ Do you want to simulate a local test login (@demo-reader)?`
    * Renderiza o Modal Seguro de Inserção de Imagens (Apenas via URL HTTPS)
    */
   renderImageModal() {
-    const e = this.currentLang === "pt", t = e ? "Inserir imagem" : "Insert image", o = e ? "Filtro Anti-NSFW ativo: Insira um link direto HTTPS seguro da sua imagem (Imgur, Cloudinary, GitHub, etc.)." : "Anti-NSFW filter active: Enter a secure HTTPS direct link to your image (Imgur, Cloudinary, GitHub, etc.).", s = e ? "URL da Imagem (HTTPS obrigatório):" : "Image URL (Strict HTTPS):", r = e ? "Descrição da Imagem / Alt text (Opcional):" : "Image description / Alt text (Optional):", i = e ? "Cancelar" : "Cancel", a = e ? "Inserir Imagem" : "Insert Image", c = ce();
+    const e = this.currentLang === "pt", t = e ? "Inserir imagem" : "Insert image", o = e ? "Filtro Anti-NSFW ativo: Insira um link direto HTTPS seguro da sua imagem (Imgur, Cloudinary, GitHub, etc.)." : "Anti-NSFW filter active: Enter a secure HTTPS direct link to your image (Imgur, Cloudinary, GitHub, etc.).", r = e ? "URL da Imagem (HTTPS obrigatório):" : "Image URL (Strict HTTPS):", s = e ? "Descrição da Imagem / Alt text (Opcional):" : "Image description / Alt text (Optional):", i = e ? "Cancelar" : "Cancel", a = e ? "Inserir Imagem" : "Insert Image", l = me();
     return `
       <div class="sl-modal-backdrop" id="image-modal-backdrop">
         <div class="sl-modal-box" role="dialog" aria-modal="true" aria-labelledby="sl-image-modal-title">
@@ -4921,7 +5118,7 @@ Do you want to simulate a local test login (@demo-reader)?`
 
             <!-- Inserção por URL segura -->
             <div class="sl-modal-input-group">
-              <label class="sl-modal-label" for="image-url-input">${s}</label>
+              <label class="sl-modal-label" for="image-url-input">${r}</label>
               <input
                 type="url"
                 class="sl-modal-input"
@@ -4938,7 +5135,7 @@ Do you want to simulate a local test login (@demo-reader)?`
 
             <!-- Descrição / Alt Text -->
             <div class="sl-modal-input-group">
-              <label class="sl-modal-label" for="image-alt-input">${r}</label>
+              <label class="sl-modal-label" for="image-alt-input">${s}</label>
               <input
                 type="text"
                 class="sl-modal-input"
@@ -4957,10 +5154,10 @@ Do you want to simulate a local test login (@demo-reader)?`
               ${this._imageModalSuccess ? `<span class="sl-modal-success-badge">✓ ${this.escapeHtml(this._imageModalSuccess)}</span>` : ""}
             </div>
 
-            ${c.length > 0 ? `
+            ${l.length > 0 ? `
               <div class="sl-modal-recents">
                 <div class="sl-modal-recents-header">
-                  <span>${e ? `Suas Imagens Recentes (${c.length}/24):` : `Your Recent Images (${c.length}/24):`}</span>
+                  <span>${e ? `Suas Imagens Recentes (${l.length}/24):` : `Your Recent Images (${l.length}/24):`}</span>
                   ${this._isConfirmingClearImages ? `
                     <div class="sl-confirm-clear-box">
                       <span class="sl-confirm-clear-text">${e ? "Limpar todas?" : "Clear all?"}</span>
@@ -4981,7 +5178,7 @@ Do you want to simulate a local test login (@demo-reader)?`
                   `}
                 </div>
                 <div class="sl-modal-recents-grid ${this._isManagingRecentImages ? "sl-managing-recents" : ""}">
-                  ${c.map(
+                  ${l.map(
       (n) => `
                     <div class="sl-recent-gif-wrapper">
                       <button type="button" class="sl-recent-image-item sl-recent-gif-item" data-url="${this.escapeHtml(n.url)}" data-alt="${this.escapeHtml(n.alt || "")}" title="${this.escapeHtml(n.alt || n.url)}">
@@ -5018,7 +5215,7 @@ Do you want to simulate a local test login (@demo-reader)?`
    * Renderiza a visualização imersiva do Mini-Lightbox Nativo (Zoom & Pan)
    */
   renderLightbox() {
-    const e = this.currentLang === "pt", t = e ? "Aproximar zoom (+)" : "Zoom in (+)", o = e ? "Afastar zoom (-)" : "Zoom out (-)", s = e ? "Redefinir zoom (1:1)" : "Reset zoom (1:1)", r = e ? "Fechar visualização (Esc)" : "Close view (Esc)", i = Math.round(this._lightboxScale * 100);
+    const e = this.currentLang === "pt", t = e ? "Aproximar zoom (+)" : "Zoom in (+)", o = e ? "Afastar zoom (-)" : "Zoom out (-)", r = e ? "Redefinir zoom (1:1)" : "Reset zoom (1:1)", s = e ? "Fechar visualização (Esc)" : "Close view (Esc)", i = Math.round(this._lightboxScale * 100);
     return `
       <div class="sl-lightbox-backdrop" id="sl-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="${e ? "Visualizador de Imagem" : "Image Viewer"}">
         <div class="sl-lightbox-toolbar">
@@ -5031,10 +5228,10 @@ Do you want to simulate a local test login (@demo-reader)?`
             <button type="button" class="sl-lightbox-btn" id="sl-lightbox-zoom-in" title="${t}" aria-label="${t}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
             </button>
-            <button type="button" class="sl-lightbox-btn" id="sl-lightbox-reset" title="${s}" aria-label="${s}">
+            <button type="button" class="sl-lightbox-btn" id="sl-lightbox-reset" title="${r}" aria-label="${r}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
             </button>
-            <button type="button" class="sl-lightbox-btn sl-lightbox-btn-close" id="sl-lightbox-close" title="${r}" aria-label="${r}">
+            <button type="button" class="sl-lightbox-btn sl-lightbox-btn-close" id="sl-lightbox-close" title="${s}" aria-label="${s}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
@@ -5069,8 +5266,8 @@ Do you want to simulate a local test login (@demo-reader)?`
     this._lightboxScale = 1, this._lightboxTranslateX = 0, this._lightboxTranslateY = 0, this.updateLightboxTransform();
   }
   updateLightboxTransform(e = !1) {
-    var s, r;
-    const t = (s = this.shadowRoot) == null ? void 0 : s.getElementById("sl-lightbox-img"), o = (r = this.shadowRoot) == null ? void 0 : r.getElementById("sl-lightbox-badge");
+    var r, s;
+    const t = (r = this.shadowRoot) == null ? void 0 : r.getElementById("sl-lightbox-img"), o = (s = this.shadowRoot) == null ? void 0 : s.getElementById("sl-lightbox-badge");
     t && (e ? t.classList.add("sl-panning") : t.classList.remove("sl-panning"), this._lightboxScale > 1.05 ? t.classList.add("sl-zoomed") : t.classList.remove("sl-zoomed"), t.style.transform = `translate(${this._lightboxTranslateX}px, ${this._lightboxTranslateY}px) scale(${this._lightboxScale})`, o && (o.textContent = `${Math.round(this._lightboxScale * 100)}%`));
   }
   /**
@@ -5082,7 +5279,7 @@ Do you want to simulate a local test login (@demo-reader)?`
       <div class="sl-code-picker-popover" role="menu" aria-label="${t}">
         <div class="sl-code-picker-title">${t}</div>
         <div class="sl-code-lang-grid">
-          ${Re.map(
+          ${Ke.map(
       (o) => `
             <button type="button" class="sl-code-lang-btn" data-lang="${o.id}" role="menuitem" title="${o.name}">
               <span class="sl-code-lang-name">${o.name}</span>
@@ -5099,38 +5296,38 @@ Do you want to simulate a local test login (@demo-reader)?`
    * Suporta seleção prévia do usuário ou template com placeholder pré-selecionado
    */
   insertCodeBlock(e = "typescript") {
-    var I, B, U, F;
-    const t = (I = this.shadowRoot) == null ? void 0 : I.getElementById("composer-textarea");
+    var A, R, H, D;
+    const t = (A = this.shadowRoot) == null ? void 0 : A.getElementById("composer-textarea");
     if (!t) return;
-    const o = ((B = this._savedComposerSelection) == null ? void 0 : B.start) ?? t.selectionStart ?? this._composerText.length, s = ((U = this._savedComposerSelection) == null ? void 0 : U.end) ?? t.selectionEnd ?? this._composerText.length, i = t.value.substring(o, s) || (this.currentLang === "pt" ? "// Seu código aqui" : "// Your code here"), a = t.value.substring(0, o), c = t.value.substring(s), n = a.length > 0 && !a.endsWith(`
-`), p = c.length > 0 && !c.startsWith(`
+    const o = ((R = this._savedComposerSelection) == null ? void 0 : R.start) ?? t.selectionStart ?? this._composerText.length, r = ((H = this._savedComposerSelection) == null ? void 0 : H.end) ?? t.selectionEnd ?? this._composerText.length, i = t.value.substring(o, r) || (this.currentLang === "pt" ? "// Seu código aqui" : "// Your code here"), a = t.value.substring(0, o), l = t.value.substring(r), n = a.length > 0 && !a.endsWith(`
+`), u = l.length > 0 && !l.startsWith(`
 `), L = n ? `
-` : "", _ = `${L}\`\`\`${e}
+` : "", $ = `${L}\`\`\`${e}
 ${i}
-\`\`\`${p ? `
-` : ""}`, y = a + _ + c;
-    this._composerText = y, this._isCodePickerOpen = !1, this._savedComposerSelection = null;
-    const k = a.length + L.length + 3 + e.length + 1, $ = k + i.length;
+\`\`\`${u ? `
+` : ""}`, x = a + $ + l;
+    this._composerText = x, this._isCodePickerOpen = !1, this._savedComposerSelection = null;
+    const E = a.length + L.length + 3 + e.length + 1, w = E + i.length;
     this.render();
-    const v = (F = this.shadowRoot) == null ? void 0 : F.getElementById("composer-textarea");
-    v && (v.focus(), v.setSelectionRange(k, $), v.style.height = "auto", v.style.height = `${v.scrollHeight}px`);
+    const b = (D = this.shadowRoot) == null ? void 0 : D.getElementById("composer-textarea");
+    b && (b.focus(), b.setSelectionRange(E, w), b.style.height = "auto", b.style.height = `${b.scrollHeight}px`);
   }
   /**
    * Renderiza a Caixa de Escrita Principal (com Abas Escreva / Prévia, Aa e Autenticação)
    */
   renderComposer() {
-    const e = this._hidePreview ? !0 : this._activeTab === "write", t = this._fontMode === "monospace", o = this.currentLang === "pt" ? "Deixe uma nota ou comentário..." : "Leave a note or comment...", s = this.currentLang === "pt" ? "Escreva" : "Write", r = this.currentLang === "pt" ? "Prévia" : "Preview", i = this.currentLang === "pt" ? "Nada para pré-visualizar ainda." : "Nothing to preview yet.", a = this.currentLang === "pt" ? "Entre com GitHub" : "Sign in with GitHub", c = this.currentLang === "pt" ? "Publicar nota" : "Post note";
+    const e = this._hidePreview ? !0 : this._activeTab === "write", t = this._fontMode === "monospace", o = this.currentLang === "pt" ? "Deixe uma nota ou comentário..." : "Leave a note or comment...", r = this.currentLang === "pt" ? "Escreva" : "Write", s = this.currentLang === "pt" ? "Prévia" : "Preview", i = this.currentLang === "pt" ? "Nada para pré-visualizar ainda." : "Nothing to preview yet.", a = this.currentLang === "pt" ? "Entre com GitHub" : "Sign in with GitHub", l = this.currentLang === "pt" ? "Publicar nota" : "Post note";
     return `
       <div class="sl-composer" part="composer">
         <!-- Barra de Abas e Ações (Bloco de Código </> e Controle Tipográfico Aa) -->
         <div class="sl-composer-tabs">
           <div class="sl-tabs-group" role="tablist">
             <button class="sl-tab ${e ? "sl-tab-active" : ""}" id="tab-write" role="tab" aria-selected="${e}">
-              ${s}
+              ${r}
             </button>
             ${this._hidePreview ? "" : `
               <button class="sl-tab ${e ? "" : "sl-tab-active"}" id="tab-preview" role="tab" aria-selected="${!e}">
-                ${r}
+                ${s}
               </button>
             `}
           </div>
@@ -5158,8 +5355,8 @@ ${i}
         <div class="sl-composer-footer">
           ${this._currentUser ? `
             <div class="sl-user-badge">
-              <img class="sl-user-avatar" src="${this._currentUser.avatarUrl}" alt="${this._currentUser.login}" />
-              <span class="sl-user-name">@${this._currentUser.login}</span>
+              <img class="sl-user-avatar" src="${this.escapeHtml(ee(this._currentUser.avatarUrl, "https://avatars.githubusercontent.com/u/10137?v=4"))}" alt="${this.escapeHtml(this._currentUser.login)}" />
+              <span class="sl-user-name">@${this.escapeHtml(this._currentUser.login)}</span>
               <button class="sl-btn-logout" id="btn-logout" title="Sair da sessão">
                 ${this.currentLang === "pt" ? "Sair" : "Logout"}
               </button>
@@ -5173,7 +5370,7 @@ ${i}
               </div>
               <button class="sl-btn sl-btn-primary" id="btn-submit" part="submit-btn">
                 <span>🍃</span>
-                <span>${c}</span>
+                <span>${l}</span>
               </button>
             </div>
           ` : `
@@ -5346,15 +5543,15 @@ ${i}
           "🎯"
         ]
       }
-    ], t = this.currentLang === "pt" ? "Inserir GIF" : "Insert GIF", o = this.currentLang === "pt" ? "Emojis & Ícones" : "Emojis & Icons", s = ne("👊", this._selectedSkinTone), r = this.currentLang === "pt" ? "Tom de pele (clique para escolher)" : "Skin tone (click to choose)";
+    ], t = this.currentLang === "pt" ? "Inserir GIF" : "Insert GIF", o = this.currentLang === "pt" ? "Emojis & Ícones" : "Emojis & Icons", r = pe("👊", this._selectedSkinTone), s = this.currentLang === "pt" ? "Tom de pele (clique para escolher)" : "Skin tone (click to choose)";
     return `
       <div class="sl-emoji-popover" id="emoji-popover" part="emoji-popover">
         <div class="sl-emoji-header">
           <div style="display: flex; align-items: center; gap: 0.45rem;">
             <span class="sl-emoji-title">${o}</span>
             ${this._hideSkinTone ? "" : `
-              <button type="button" class="sl-skin-tone-toggle-btn ${this._isSkinTonePanelOpen ? "sl-tone-active" : ""}" id="btn-skin-tone-toggle" title="${r}">
-                <span>${s}</span>
+              <button type="button" class="sl-skin-tone-toggle-btn ${this._isSkinTonePanelOpen ? "sl-tone-active" : ""}" id="btn-skin-tone-toggle" title="${s}">
+                <span>${r}</span>
               </button>
             `}
           </div>
@@ -5372,10 +5569,10 @@ ${i}
               <span style="font-size: 0.68rem; opacity: 0.85;">💾 ${this.currentLang === "pt" ? "Salvo no navegador" : "Saved in browser"}</span>
             </div>
             <div class="sl-skin-tone-options">
-              ${Te.map((i) => {
-      const a = ne("👊", i.modifier), c = this._selectedSkinTone === i.modifier || this._selectedSkinTone === "default" && i.modifier === "", n = this.currentLang === "pt" ? i.namePt : i.nameEn;
+              ${qe.map((i) => {
+      const a = pe("👊", i.modifier), l = this._selectedSkinTone === i.modifier || this._selectedSkinTone === "default" && i.modifier === "", n = this.currentLang === "pt" ? i.namePt : i.nameEn;
       return `
-                  <button type="button" class="sl-tone-btn ${c ? "sl-tone-selected" : ""}" data-tone-mod="${i.modifier || "default"}" title="${n}">
+                  <button type="button" class="sl-tone-btn ${l ? "sl-tone-selected" : ""}" data-tone-mod="${i.modifier || "default"}" title="${n}">
                     ${a}
                   </button>
                 `;
@@ -5391,9 +5588,9 @@ ${i}
               <span class="sl-emoji-category-title">${i.name}</span>
               <div class="sl-emoji-grid">
                 ${i.emojis.map((a) => {
-        const c = Ae.has(a), n = c ? ne(a, this._selectedSkinTone) : a;
+        const l = We.has(a), n = l ? pe(a, this._selectedSkinTone) : a;
         return `
-                      <button type="button" class="sl-emoji-item" data-emoji="${n}" data-base-emoji="${a}" data-toneable="${c ? "true" : "false"}" title="${n}">
+                      <button type="button" class="sl-emoji-item" data-emoji="${n}" data-base-emoji="${a}" data-toneable="${l ? "true" : "false"}" title="${n}">
                         ${n}
                       </button>
                     `;
@@ -5424,18 +5621,18 @@ ${i}
     if (!this.shadowRoot) return;
     const t = this.shadowRoot.getElementById("composer-textarea");
     if (!t) return;
-    const o = t.selectionStart ?? t.value.length, s = t.selectionEnd ?? t.value.length, r = t.value, i = r.substring(0, o), a = r.substring(s);
+    const o = t.selectionStart ?? t.value.length, r = t.selectionEnd ?? t.value.length, s = t.value, i = s.substring(0, o), a = s.substring(r);
     t.value = i + e + a, this._composerText = t.value;
-    const c = o + e.length;
+    const l = o + e.length;
     this._isEmojiPickerOpen = !1, this.render();
     const n = this.shadowRoot.getElementById("composer-textarea");
-    n && (n.focus(), n.setSelectionRange(c, c));
+    n && (n.focus(), n.setSelectionRange(l, l));
   }
   /**
    * Renderiza a Lista Completa com Threads e Respostas Aninhadas
    */
   escapeHtml(e) {
-    return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    return Y(e);
   }
   getFilteredComments() {
     const e = this._searchQuery.trim().toLowerCase();
@@ -5443,27 +5640,27 @@ ${i}
     if (!e)
       t = [...this._comments];
     else {
-      const o = e.startsWith("@") ? e.slice(1) : e, s = o.split(/\s+/).filter(Boolean), r = [];
+      const o = e.startsWith("@") ? e.slice(1) : e, r = o.split(/\s+/).filter(Boolean), s = [];
       for (const i of this._comments) {
         let a = 0;
-        const c = i.author.login.toLowerCase(), n = i.body.toLowerCase();
-        if (c === o ? a += 100 : c.startsWith(o) ? a += 60 : c.includes(o) && (a += 40), n.includes(e) || n.includes(o))
+        const l = i.author.login.toLowerCase(), n = i.body.toLowerCase();
+        if (l === o ? a += 100 : l.startsWith(o) ? a += 60 : l.includes(o) && (a += 40), n.includes(e) || n.includes(o))
           a += 35;
         else
-          for (const p of s)
-            n.includes(p) && (a += 10);
+          for (const u of r)
+            n.includes(u) && (a += 10);
         if (i.replies && i.replies.length > 0)
-          for (const p of i.replies) {
-            const L = p.author.login.toLowerCase(), u = p.body.toLowerCase();
-            if (L === o ? a += 50 : L.includes(o) && (a += 25), u.includes(e) || u.includes(o))
+          for (const u of i.replies) {
+            const L = u.author.login.toLowerCase(), g = u.body.toLowerCase();
+            if (L === o ? a += 50 : L.includes(o) && (a += 25), g.includes(e) || g.includes(o))
               a += 20;
             else
-              for (const _ of s)
-                u.includes(_) && (a += 5);
+              for (const $ of r)
+                g.includes($) && (a += 5);
           }
-        a > 0 && r.push({ comment: i, score: a });
+        a > 0 && s.push({ comment: i, score: a });
       }
-      r.sort((i, a) => a.score - i.score), t = r.map((i) => i.comment);
+      s.sort((i, a) => a.score - i.score), t = s.map((i) => i.comment);
     }
     return e || (t = this.sortComments(t, this._order)), t;
   }
@@ -5472,11 +5669,11 @@ ${i}
    * priorizando comentários fixados pelo autor (pinned) no topo da discussão.
    */
   sortComments(e, t) {
-    const o = [], s = [];
+    const o = [], r = [];
     for (const i of e)
-      !!(i.isPinned || i.body.includes("<!-- sl:pinned -->") || i.body.includes("<!-- pinned -->")) ? o.push(i) : s.push(i);
-    const r = s.every((i) => i.createdAt && !isNaN(Date.parse(i.createdAt)));
-    return t === "newest" ? r ? s.sort((i, a) => Date.parse(a.createdAt) - Date.parse(i.createdAt)) : s.reverse() : r && s.sort((i, a) => Date.parse(i.createdAt) - Date.parse(a.createdAt)), [...o, ...s];
+      !!(i.isPinned || i.body.includes("<!-- sl:pinned -->") || i.body.includes("<!-- pinned -->")) ? o.push(i) : r.push(i);
+    const s = r.every((i) => i.createdAt && !isNaN(Date.parse(i.createdAt)));
+    return t === "newest" ? s ? r.sort((i, a) => Date.parse(a.createdAt) - Date.parse(i.createdAt)) : r.reverse() : s && r.sort((i, a) => Date.parse(i.createdAt) - Date.parse(a.createdAt)), [...o, ...r];
   }
   /**
    * Renderiza a Barra de Moderação do Proprietário do Repositório (quando enable-moderation ativo)
@@ -5484,24 +5681,24 @@ ${i}
   renderModerationBar() {
     if (!this._enableModeration || !this._isOwner())
       return "";
-    const e = this.currentLang === "pt", t = this.currentLang === "es", o = e ? "Painel de Moderação KV (Proprietário)" : t ? "Panel de Moderación KV (Propietario)" : "KV Moderation Bar (Repo Owner)", s = e ? "Atualizar lista de moderação" : "Refresh moderation list", r = e ? "Recolher painel de moderação" : "Collapse moderation panel", i = e ? "Expandir painel de moderação" : "Expand moderation panel", a = this._moderatedUsers.filter((v) => v.action === "ban"), c = this._moderatedUsers.filter((v) => v.action === "restrict_media"), n = this._expandedModCategory === "ban", p = this._expandedModCategory === "media", L = `sl-mod-pill ${a.length > 0 ? "sl-mod-pill-ban-active" : "sl-mod-pill-neutral"} ${n ? "sl-mod-pill-open" : ""}`, u = `sl-mod-pill ${c.length > 0 ? "sl-mod-pill-media-active" : "sl-mod-pill-neutral"} ${p ? "sl-mod-pill-open" : ""}`, _ = e ? "Banidos" : t ? "Bloqueados" : "Banned", y = e ? "Sem Mídia" : t ? "Sin Medios" : "No Media";
-    let k = "";
+    const e = this.currentLang === "pt", t = this.currentLang === "es", o = e ? "Painel de Moderação KV (Proprietário)" : t ? "Panel de Moderación KV (Propietario)" : "KV Moderation Bar (Repo Owner)", r = e ? "Atualizar lista de moderação" : "Refresh moderation list", s = e ? "Recolher painel de moderação" : "Collapse moderation panel", i = e ? "Expandir painel de moderação" : "Expand moderation panel", a = this._moderatedUsers.filter((b) => b.action === "ban"), l = this._moderatedUsers.filter((b) => b.action === "restrict_media"), n = this._expandedModCategory === "ban", u = this._expandedModCategory === "media", L = `sl-mod-pill ${a.length > 0 ? "sl-mod-pill-ban-active" : "sl-mod-pill-neutral"} ${n ? "sl-mod-pill-open" : ""}`, g = `sl-mod-pill ${l.length > 0 ? "sl-mod-pill-media-active" : "sl-mod-pill-neutral"} ${u ? "sl-mod-pill-open" : ""}`, $ = e ? "Banidos" : t ? "Bloqueados" : "Banned", x = e ? "Sem Mídia" : t ? "Sin Medios" : "No Media";
+    let E = "";
     if (this._expandedModCategory !== null) {
-      const v = this._expandedModCategory === "ban" ? a : c, I = this._expandedModCategory === "ban", B = I ? e ? "Nenhum usuário banido. Para restringir alguém, use o menu ••• no comentário dele." : t ? "Ningún usuario bloqueado. Para restringir a alguien, usa el menú ••• en su comentario." : "No banned users. To restrict someone, use the ••• menu on their comment." : e ? "Nenhum usuário com mídia restrita. Para restringir mídia, use o menu ••• no comentário dele." : t ? "Ningún usuario sin medios. Para restringir medios, usa el menú ••• en su comentario." : "No media-restricted users. To restrict media, use the ••• menu on their comment.";
-      v.length === 0 ? k = `
+      const b = this._expandedModCategory === "ban" ? a : l, A = this._expandedModCategory === "ban", R = A ? e ? "Nenhum usuário banido. Para restringir alguém, use o menu ••• no comentário dele." : t ? "Ningún usuario bloqueado. Para restringir a alguien, usa el menú ••• en su comentario." : "No banned users. To restrict someone, use the ••• menu on their comment." : e ? "Nenhum usuário com mídia restrita. Para restringir mídia, use o menu ••• no comentário dele." : t ? "Ningún usuario sin medios. Para restringir medios, usa el menú ••• en su comentario." : "No media-restricted users. To restrict media, use the ••• menu on their comment.";
+      b.length === 0 ? E = `
           <div class="sl-mod-drawer">
-            <span class="sl-mod-empty-text">${B}</span>
+            <span class="sl-mod-empty-text">${R}</span>
           </div>
-        ` : k = `
+        ` : E = `
           <div class="sl-mod-drawer">
-            ${v.map((F) => {
-        const G = I ? "sl-mod-chip-ban" : "sl-mod-chip-media", A = I ? _ : y, j = e ? `Remover moderação de @${F.username}` : `Remove moderation for @${F.username}`;
+            ${b.map((D) => {
+        const K = A ? "sl-mod-chip-ban" : "sl-mod-chip-media", M = A ? $ : x, j = e ? `Remover moderação de @${D.username}` : `Remove moderation for @${D.username}`;
         return `
-              <div class="sl-mod-chip ${G}">
-                <span class="sl-mod-chip-user" title="@${this.escapeHtml(F.username)}">@${this.escapeHtml(F.username)}</span>
-                <span class="sl-mod-chip-action">${A}</span>
+              <div class="sl-mod-chip ${K}">
+                <span class="sl-mod-chip-user" title="@${this.escapeHtml(D.username)}">@${this.escapeHtml(D.username)}</span>
+                <span class="sl-mod-chip-action">${M}</span>
                 <button type="button" class="sl-mod-chip-remove" data-user="${this.escapeHtml(
-          F.username
+          D.username
         )}" title="${j}" aria-label="${j}">✕</button>
               </div>
             `;
@@ -5509,19 +5706,19 @@ ${i}
           </div>
         `;
     }
-    const $ = this._isModerationCollapsed ? "" : `
+    const w = this._isModerationCollapsed ? "" : `
         <div class="sl-mod-subcard">
           <div class="sl-mod-pills" role="tablist">
             <button type="button" class="${L}" id="sl-mod-pill-ban" aria-expanded="${n}">
-              <span>🚫 ${_} (${a.length})</span>
+              <span>🚫 ${$} (${a.length})</span>
               <span class="sl-mod-pill-arrow">${n ? "▲" : "▼"}</span>
             </button>
-            <button type="button" class="${u}" id="sl-mod-pill-media" aria-expanded="${p}">
-              <span>🔇 ${y} (${c.length})</span>
-              <span class="sl-mod-pill-arrow">${p ? "▲" : "▼"}</span>
+            <button type="button" class="${g}" id="sl-mod-pill-media" aria-expanded="${u}">
+              <span>🔇 ${x} (${l.length})</span>
+              <span class="sl-mod-pill-arrow">${u ? "▲" : "▼"}</span>
             </button>
           </div>
-          ${k}
+          ${E}
         </div>
       `;
     return `
@@ -5534,17 +5731,17 @@ ${i}
             <span>🛡️ ${o}</span>
           </div>
           <div class="sl-mod-bar-actions">
-            <button type="button" class="sl-mod-refresh-btn" id="sl-mod-refresh" title="${s}" ${this._isModerationLoading ? "disabled" : ""}>
+            <button type="button" class="sl-mod-refresh-btn" id="sl-mod-refresh" title="${r}" ${this._isModerationLoading ? "disabled" : ""}>
               ${this._isModerationLoading ? "⌛" : "🔄"}
             </button>
-            <button type="button" class="sl-mod-toggle-btn" id="sl-mod-toggle-collapse" aria-expanded="${!this._isModerationCollapsed}" title="${this._isModerationCollapsed ? i : r}">
+            <button type="button" class="sl-mod-toggle-btn" id="sl-mod-toggle-collapse" aria-expanded="${!this._isModerationCollapsed}" title="${this._isModerationCollapsed ? i : s}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sl-mod-chevron ${this._isModerationCollapsed ? "" : "sl-mod-chevron-open"}">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
           </div>
         </div>
-        ${$}
+        ${w}
       </div>
     `;
   }
@@ -5554,10 +5751,10 @@ ${i}
   renderCommentsToolbar() {
     if (this._comments.length === 0 && !this._searchQuery || this._hideSearch && this._hideSorting && !this._searchQuery)
       return "";
-    const e = this.currentLang === "pt", t = this._comments.length, o = this.getFilteredComments().length, s = this._searchQuery.trim().length > 0;
-    let r = "";
-    s ? r = e ? `${o} de ${t} encontrados` : `${o} of ${t} found` : r = `${t} ${e ? t === 1 ? "comentário" : "comentários" : t === 1 ? "comment" : "comments"}`;
-    const i = this._order === "newest" ? e ? "Mais recentes" : "Newest first" : e ? "Mais antigos" : "Oldest first", a = this._order === "newest" ? e ? "Ordenado por mais recentes. Clique para mais antigos." : "Sorted by newest. Click for oldest." : e ? "Ordenado por mais antigos. Clique para mais recentes." : "Sorted by oldest. Click for newest.", c = this._hideSearch ? "" : `
+    const e = this.currentLang === "pt", t = this._comments.length, o = this.getFilteredComments().length, r = this._searchQuery.trim().length > 0;
+    let s = "";
+    r ? s = e ? `${o} de ${t} encontrados` : `${o} of ${t} found` : s = `${t} ${e ? t === 1 ? "comentário" : "comentários" : t === 1 ? "comment" : "comments"}`;
+    const i = this._order === "newest" ? e ? "Mais recentes" : "Newest first" : e ? "Mais antigos" : "Oldest first", a = this._order === "newest" ? e ? "Ordenado por mais recentes. Clique para mais antigos." : "Sorted by newest. Click for oldest." : e ? "Ordenado por mais antigos. Clique para mais recentes." : "Sorted by oldest. Click for newest.", l = this._hideSearch ? "" : `
         <div class="sl-search-wrapper" part="search-wrapper">
           <svg class="sl-search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
@@ -5589,10 +5786,10 @@ ${i}
       `;
     return `
       <div class="sl-toolbar" part="toolbar">
-        ${c}
+        ${l}
         <div class="sl-toolbar-actions" part="toolbar-actions">
           <div class="sl-toolbar-count" part="toolbar-count">
-            <span>${r}</span>
+            <span>${s}</span>
           </div>
           ${n}
         </div>
@@ -5605,64 +5802,64 @@ ${i}
   renderCommentsList() {
     const e = this._searchQuery.trim().length > 0, t = this.getFilteredComments();
     if (t.length === 0) {
-      const p = this.currentLang === "pt", L = e ? p ? `Nenhum comentário encontrado para "${this._searchQuery}".` : `No comments found for "${this._searchQuery}".` : p ? "Nenhum comentário por aqui ainda. Seja o primeiro a semear uma reflexão!" : "No comments here yet. Be the first to scatter an idea!";
+      const u = this.currentLang === "pt", L = this.escapeHtml(this._searchQuery), g = e ? u ? `Nenhum comentário encontrado para "${L}".` : `No comments found for "${L}".` : u ? "Nenhum comentário por aqui ainda. Seja o primeiro a semear uma reflexão!" : "No comments here yet. Be the first to scatter an idea!";
       return `
         ${e ? `
           <div class="sl-search-banner" part="search-banner">
-            <span>🔍 ${p ? "0 comentários encontrados" : "0 comments found"}</span>
-            <button type="button" class="sl-search-banner-clear" part="search-banner-clear">${p ? "Limpar busca" : "Clear search"}</button>
+            <span>🔍 ${u ? "0 comentários encontrados" : "0 comments found"}</span>
+            <button type="button" class="sl-search-banner-clear" part="search-banner-clear">${u ? "Limpar busca" : "Clear search"}</button>
           </div>
         ` : ""}
         <div class="sl-empty" part="empty">
           <span class="sl-empty-icon">${e ? "🔍" : "🍃"}</span>
-          <p>${L}</p>
+          <p>${g}</p>
         </div>
       `;
     }
-    const o = t.length, s = Math.max(1, Math.ceil(o / this._pageSize));
-    this._currentPage > s && (this._currentPage = s);
-    const r = (this._currentPage - 1) * this._pageSize, i = r + this._pageSize, a = t.slice(r, i);
-    let c = "";
+    const o = t.length, r = Math.max(1, Math.ceil(o / this._pageSize));
+    this._currentPage > r && (this._currentPage = r);
+    const s = (this._currentPage - 1) * this._pageSize, i = s + this._pageSize, a = t.slice(s, i);
+    let l = "";
     if (e) {
-      const p = this.currentLang === "pt";
-      c = `
+      const u = this.currentLang === "pt";
+      l = `
         <div class="sl-search-banner" part="search-banner">
-          <span>🔍 ${p ? `${o} comentário(s) para` : `${o} comment(s) for`} "<strong>${this.escapeHtml(this._searchQuery)}</strong>"</span>
-          <button type="button" class="sl-search-banner-clear" part="search-banner-clear">${p ? "Limpar busca" : "Clear search"}</button>
+          <span>🔍 ${u ? `${o} comentário(s) para` : `${o} comment(s) for`} "<strong>${this.escapeHtml(this._searchQuery)}</strong>"</span>
+          <button type="button" class="sl-search-banner-clear" part="search-banner-clear">${u ? "Limpar busca" : "Clear search"}</button>
         </div>
       `;
     }
     let n = "";
     if (o > this._pageSize) {
-      const p = this.currentLang === "pt", L = p ? "‹ Anterior" : "‹ Previous", u = p ? "Próxima ›" : "Next ›", _ = p ? `Página ${this._currentPage} de ${s} • ${o} comentários` : `Page ${this._currentPage} of ${s} • ${o} comments`;
-      let y = "";
-      for (let k = 1; k <= s; k++) {
-        const $ = k === this._currentPage;
-        y += `
-          <button class="sl-page-btn ${$ ? "sl-page-active" : ""}" data-page="${k}" part="page-btn" ${$ ? 'aria-current="page"' : ""}>
-            ${k}
+      const u = this.currentLang === "pt", L = u ? "‹ Anterior" : "‹ Previous", g = u ? "Próxima ›" : "Next ›", $ = u ? `Página ${this._currentPage} de ${r} • ${o} comentários` : `Page ${this._currentPage} of ${r} • ${o} comments`;
+      let x = "";
+      for (let E = 1; E <= r; E++) {
+        const w = E === this._currentPage;
+        x += `
+          <button class="sl-page-btn ${w ? "sl-page-active" : ""}" data-page="${E}" part="page-btn" ${w ? 'aria-current="page"' : ""}>
+            ${E}
           </button>
         `;
       }
       n = `
-        <nav class="sl-pagination" part="pagination" aria-label="${p ? "Paginação de comentários" : "Comments pagination"}">
+        <nav class="sl-pagination" part="pagination" aria-label="${u ? "Paginação de comentários" : "Comments pagination"}">
           <div class="sl-pagination-controls">
             <button class="sl-page-btn sl-page-nav-btn btn-prev-page" part="page-btn-prev" ${this._currentPage <= 1 ? "disabled" : ""}>
               ${L}
             </button>
-            ${y}
-            <button class="sl-page-btn sl-page-nav-btn btn-next-page" part="page-btn-next" ${this._currentPage >= s ? "disabled" : ""}>
-              ${u}
+            ${x}
+            <button class="sl-page-btn sl-page-nav-btn btn-next-page" part="page-btn-next" ${this._currentPage >= r ? "disabled" : ""}>
+              ${g}
             </button>
           </div>
-          <span class="sl-pagination-info" part="pagination-info">${_}</span>
+          <span class="sl-pagination-info" part="pagination-info">${$}</span>
         </nav>
       `;
     }
     return `
       <div class="sl-list" part="list">
-        ${c}
-        ${a.map((p) => this.renderCommentCard(p)).join("")}
+        ${l}
+        ${a.map((u) => this.renderCommentCard(u)).join("")}
         ${n}
       </div>
     `;
@@ -5671,57 +5868,64 @@ ${i}
    * Renderiza um Card de Comentário Individual
    */
   renderCommentCard(e, t = !1, o) {
-    var ee, pe, ge, ue;
-    const s = this._repo ? this._repo.split("/")[0].toLowerCase() : "", i = e.author.isAuthor || s && e.author.login.toLowerCase() === s ? `<span class="sl-author-badge" part="author-badge">${this.currentLang === "pt" ? "Autor" : "Author"}</span>` : "", a = !!(this._currentUser && s && this._currentUser.login.toLowerCase() === s), c = !t && !!(e.isPinned || e.body.includes("<!-- sl:pinned -->") || e.body.includes("<!-- pinned -->")), n = c ? a ? `<button type="button" class="sl-pinned-badge sl-pinned-badge-clickable" data-comment-id="${e.id}" part="pinned-badge" title="${this.currentLang === "pt" ? "Clique para desafixar do topo" : "Click to unpin from top"}"><span>📌</span><span>${this.currentLang === "pt" ? "Fixado pelo autor" : "Pinned by author"}</span></button>` : `<span class="sl-pinned-badge" part="pinned-badge" title="${this.currentLang === "pt" ? "Comentário fixado no topo pelo autor" : "Comment pinned to top by author"}"><span>📌</span><span>${this.currentLang === "pt" ? "Fixado pelo autor" : "Pinned by author"}</span></span>` : "", p = !!(this._currentUser && ((ee = e.author) != null && ee.login) && this._currentUser.login.toLowerCase() === e.author.login.toLowerCase()), L = p, u = p || a, _ = this._speakingId === e.id, y = this._replyingToId === e.id, k = this._editingId === e.id, $ = this._openMenuId === e.id, v = _ ? this.currentLang === "pt" ? "⏸️ Pausar" : "⏸️ Pause" : this.currentLang === "pt" ? "🔊 Ouvir" : "🔊 Listen", I = this.currentLang === "pt" ? "Responder" : "Reply", B = this.getVisitorLang(), U = e.originalLang || "pt", F = U !== B, G = this.getLanguageName(U, B), j = (e.isShowingTranslation && e.translatedBody ? e.translatedBody : e.body).replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""), T = this.formatDate(e.createdAt), q = !!((pe = e.reactions) != null && pe.find((z) => z.content === "👍" && z.viewerHasReacted)), V = this.currentLang === "pt" ? "Gostei" : "Like", D = q ? this.currentLang === "pt" ? "Remover curtida" : "Remove like" : this.currentLang === "pt" ? "Curtir" : "Like", K = (e.reactions || []).filter((z) => z.count > 0);
+    var ve, xe, te, oe, se, re, ye;
+    const r = this.escapeHtml(String(e.id)), s = this._repo ? this._repo.split("/")[0].toLowerCase() : "", a = e.author.isAuthor || s && e.author.login.toLowerCase() === s ? `<span class="sl-author-badge" part="author-badge">${this.currentLang === "pt" ? "Autor" : "Author"}</span>` : "", l = !!(this._currentUser && s && this._currentUser.login.toLowerCase() === s), n = !t && !!(e.isPinned || e.body.includes("<!-- sl:pinned -->") || e.body.includes("<!-- pinned -->")), u = n ? l ? `<button type="button" class="sl-pinned-badge sl-pinned-badge-clickable" data-comment-id="${r}" part="pinned-badge" title="${this.currentLang === "pt" ? "Clique para desafixar do topo" : "Click to unpin from top"}"><span>📌</span><span>${this.currentLang === "pt" ? "Fixado pelo autor" : "Pinned by author"}</span></button>` : `<span class="sl-pinned-badge" part="pinned-badge" title="${this.currentLang === "pt" ? "Comentário fixado no topo pelo autor" : "Comment pinned to top by author"}"><span>📌</span><span>${this.currentLang === "pt" ? "Fixado pelo autor" : "Pinned by author"}</span></span>` : "", L = !!(this._currentUser && ((ve = e.author) != null && ve.login) && this._currentUser.login.toLowerCase() === e.author.login.toLowerCase()), g = L, $ = L || l, x = this._speakingId === e.id, E = this._replyingToId === e.id, w = this._editingId === e.id, b = this._openMenuId === e.id, A = x ? this.currentLang === "pt" ? "⏸️ Pausar" : "⏸️ Pause" : this.currentLang === "pt" ? "🔊 Ouvir" : "🔊 Listen", R = this.currentLang === "pt" ? "Responder" : "Reply", H = this.getVisitorLang(), D = e.originalLang || "pt", K = D !== H, M = this.getLanguageName(D, H), I = (e.isShowingTranslation && e.translatedBody ? e.translatedBody : e.body).replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""), F = this.formatDate(e.createdAt), Z = this.escapeHtml(String(o || e.id)), O = this.escapeHtml(((xe = e.author) == null ? void 0 : xe.login) || "ghost"), Q = this.escapeHtml(
+      ee((te = e.author) == null ? void 0 : te.url, "https://github.com")
+    ), he = this.escapeHtml(
+      ee(
+        (oe = e.author) == null ? void 0 : oe.avatarUrl,
+        "https://avatars.githubusercontent.com/u/10137?v=4"
+      )
+    ), ke = this.escapeHtml(e.createdAt || ""), Ee = this.escapeHtml(F.full), $e = this.escapeHtml(F.relative), Le = !!((se = e.reactions) != null && se.find((z) => z.content === "👍" && z.viewerHasReacted)), Ce = this.currentLang === "pt" ? "Gostei" : "Like", Se = Le ? this.currentLang === "pt" ? "Remover curtida" : "Remove like" : this.currentLang === "pt" ? "Curtir" : "Like", fe = (e.reactions || []).filter((z) => z.count > 0);
     return `
-      <article class="sl-card ${t ? "sl-card-reply" : ""} ${c ? "sl-card-pinned" : ""} ${$ ? "sl-card-menu-open" : ""}" id="comment-${e.id}" part="card">
+      <article class="sl-card ${t ? "sl-card-reply" : ""} ${n ? "sl-card-pinned" : ""} ${b ? "sl-card-menu-open" : ""}" id="comment-${r}" part="card">
         <!-- Cabeçalho do Card (Avatar ancorado no topo!) -->
         <div class="sl-card-header">
           <div class="sl-author-info">
-            <a href="${e.author.url}" target="_blank" rel="noopener noreferrer">
-              <img class="sl-avatar" src="${e.author.avatarUrl}" alt="${e.author.login}" part="avatar" />
+            <a href="${Q}" target="_blank" rel="noopener noreferrer">
+              <img class="sl-avatar" src="${he}" alt="${O}" part="avatar" />
             </a>
             <div class="sl-author-top-row">
-              <a class="sl-author-name" href="${e.author.url}" target="_blank" rel="noopener noreferrer" part="author-name">
-                ${e.author.login}
+              <a class="sl-author-name" href="${Q}" target="_blank" rel="noopener noreferrer" part="author-name">
+                ${O}
               </a>
-              ${i}
-              ${n}
-              <time class="sl-date" part="date" datetime="${e.createdAt}" title="${T.full}">${T.relative}</time>
+              ${a}
+              ${u}
+              <time class="sl-date" part="date" datetime="${ke}" title="${Ee}">${$e}</time>
               ${e.isEdited ? `<span class="sl-edited-badge">(${this.currentLang === "pt" ? "editado" : "edited"})</span>` : ""}
             </div>
           </div>
 
           <!-- Menu de Contexto In-Place (•••) -->
           <div class="sl-menu-wrapper">
-            <button class="sl-menu-btn" data-menu-id="${e.id}" aria-label="${this.currentLang === "pt" ? "Opções do comentário" : "Comment options"}">
+            <button class="sl-menu-btn" data-menu-id="${r}" aria-label="${this.currentLang === "pt" ? "Opções do comentário" : "Comment options"}">
               •••
             </button>
-            ${$ ? `
+            ${b ? `
               <div class="sl-dropdown-menu" part="dropdown-menu">
-                ${a && !t ? `
-                  <button class="sl-dropdown-item btn-toggle-pin" data-comment-id="${e.id}">
+                ${l && !t ? `
+                  <button class="sl-dropdown-item btn-toggle-pin" data-comment-id="${r}">
                     <span>📌</span>
-                    <span>${c ? this.currentLang === "pt" ? "Desafixar do topo" : "Unpin from top" : this.currentLang === "pt" ? "Fixar no topo" : "Pin to top"}</span>
+                    <span>${n ? this.currentLang === "pt" ? "Desafixar do topo" : "Unpin from top" : this.currentLang === "pt" ? "Fixar no topo" : "Pin to top"}</span>
                   </button>
                 ` : ""}
-                ${L ? `
-                  <button class="sl-dropdown-item btn-edit" data-comment-id="${e.id}">
+                ${g ? `
+                  <button class="sl-dropdown-item btn-edit" data-comment-id="${r}">
                     <span>✏️</span>
                     <span>${this.currentLang === "pt" ? "Editar" : "Edit"}</span>
                   </button>
                 ` : ""}
-                <button class="sl-dropdown-item btn-copy-link" data-comment-id="${e.id}">
+                <button class="sl-dropdown-item btn-copy-link" data-comment-id="${r}">
                   <span>🔗</span>
                   <span>${this.currentLang === "pt" ? "Copiar link" : "Copy link"}</span>
                 </button>
-                ${u ? `
-                  <button class="sl-dropdown-item sl-dropdown-danger btn-delete" data-comment-id="${e.id}">
+                ${$ ? `
+                  <button class="sl-dropdown-item sl-dropdown-danger btn-delete" data-comment-id="${r}">
                     <span>🗑️</span>
                     <span>${this.currentLang === "pt" ? "Excluir" : "Delete"}</span>
                   </button>
                 ` : ""}
-                ${this._enableModeration && a && ((ge = e.author) != null && ge.login) && ((ue = this._currentUser) != null && ue.login) && e.author.login.toLowerCase() !== this._currentUser.login.toLowerCase() ? `
+                ${this._enableModeration && l && ((re = e.author) != null && re.login) && ((ye = this._currentUser) != null && ye.login) && e.author.login.toLowerCase() !== this._currentUser.login.toLowerCase() ? `
                   <button class="sl-dropdown-item btn-mod-restrict-media" data-user="${this.escapeHtml(e.author.login)}">
                     <span>🚫</span>
                     <span>${this.currentLang === "pt" ? "Restringir Mídia" : "Restrict Media"}</span>
@@ -5737,21 +5941,21 @@ ${i}
         </div>
 
         <!-- Corpo do Comentário ou Editor In-Place -->
-        ${k ? `
+        ${w ? `
           <div class="sl-edit-mode">
-            <textarea class="sl-textarea" id="edit-textarea-${e.id}">${this.escapeHtml(e.body.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""))}</textarea>
+            <textarea class="sl-textarea" id="edit-textarea-${r}">${this.escapeHtml(e.body.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""))}</textarea>
             <div class="sl-edit-actions">
-              <button class="sl-btn sl-btn-secondary btn-cancel-edit" data-comment-id="${e.id}">
+              <button class="sl-btn sl-btn-secondary btn-cancel-edit" data-comment-id="${r}">
                 ${this._lang === "pt" ? "Cancelar" : "Cancel"}
               </button>
-              <button class="sl-btn sl-btn-primary btn-save-edit" data-comment-id="${e.id}">
+              <button class="sl-btn sl-btn-primary btn-save-edit" data-comment-id="${r}">
                 ${this._lang === "pt" ? "Salvar" : "Save"}
               </button>
             </div>
           </div>
         ` : `
           <div class="sl-card-body" part="card-body">
-            ${e.isShowingTranslation ? this.parseMarkdown(j) : e.bodyHtml || this.parseMarkdown(j)}
+            ${e.isShowingTranslation ? this.parseMarkdown(I) : e.bodyHtml ? Ge(e.bodyHtml, V) : this.parseMarkdown(I)}
           </div>
         `}
 
@@ -5760,19 +5964,19 @@ ${i}
           <div class="sl-actions-left">
             ${this._hideReactions ? "" : `
             <!-- Gatilho de Reação Universal (Gostei / Like) -->
-            <div class="sl-reaction-container" data-comment-id="${e.id}">
-              <button type="button" class="sl-reaction-trigger-btn" data-comment-id="${e.id}" data-emoji="👍" part="reaction-trigger-btn" title="${D}">
+            <div class="sl-reaction-container" data-comment-id="${r}">
+              <button type="button" class="sl-reaction-trigger-btn" data-comment-id="${r}" data-emoji="👍" part="reaction-trigger-btn" title="${Se}">
                 <span>👍</span>
-                <span>${V}</span>
+                <span>${Ce}</span>
               </button>
 
               <!-- Popover Flutuante com 6 Emojis Animados -->
               <div class="sl-reaction-popover" role="toolbar" aria-label="Reações">
-                ${Ie.map((z) => {
-      var J;
-      const Q = this.currentLang === "pt" ? z.namePt : z.nameEn;
+                ${Ye.map((z) => {
+      var m;
+      const J = this.currentLang === "pt" ? z.namePt : z.nameEn;
       return `
-                    <button type="button" class="sl-reaction-picker-item ${!!((J = e.reactions) != null && J.find((te) => te.content === z.symbol && te.viewerHasReacted)) ? "sl-reacted" : ""}" data-comment-id="${e.id}" data-emoji="${z.symbol}" data-tooltip="${Q}" title="${Q}" aria-label="${Q}">
+                    <button type="button" class="sl-reaction-picker-item ${!!((m = e.reactions) != null && m.find((_) => _.content === z.symbol && _.viewerHasReacted)) ? "sl-reacted" : ""}" data-comment-id="${r}" data-emoji="${z.symbol}" data-tooltip="${J}" title="${J}" aria-label="${J}">
                       ${z.symbol}
                     </button>
                   `;
@@ -5781,11 +5985,11 @@ ${i}
             </div>
 
             <!-- Resumo / Badges de Reações Recebidas -->
-            ${K.length > 0 ? `
+            ${fe.length > 0 ? `
               <div class="sl-reactions-summary">
-                ${K.map(
+                ${fe.map(
       (z) => `
-                  <button type="button" class="sl-reaction-badge ${z.viewerHasReacted ? "sl-reacted" : ""}" data-comment-id="${e.id}" data-emoji="${z.content}" title="${z.viewerHasReacted ? this.currentLang === "pt" ? "Remover sua reação" : "Remove your reaction" : this.currentLang === "pt" ? "Reagir com " + z.content : "React with " + z.content}">
+                  <button type="button" class="sl-reaction-badge ${z.viewerHasReacted ? "sl-reacted" : ""}" data-comment-id="${r}" data-emoji="${z.content}" title="${z.viewerHasReacted ? this.currentLang === "pt" ? "Remover sua reação" : "Remove your reaction" : this.currentLang === "pt" ? "Reagir com " + z.content : "React with " + z.content}">
                     <span>${z.content}</span>
                     <span>${z.count}</span>
                   </button>
@@ -5795,35 +5999,35 @@ ${i}
             ` : ""}
             `}
 
-            <button class="sl-reply-btn" data-reply-to="${e.id}" data-parent-id="${o || e.id}" part="reply-btn">
+            <button class="sl-reply-btn" data-reply-to="${r}" data-parent-id="${Z}" part="reply-btn">
               <span>↩️</span>
-              <span>${I}</span>
+              <span>${R}</span>
             </button>
           </div>
 
           <div class="sl-actions-right">
-            ${F ? `
-              <button class="sl-translate-btn btn-toggle-translate ${e.isShowingTranslation ? "sl-translated" : ""}" data-comment-id="${e.id}" part="translate-btn" title="${e.isShowingTranslation ? this.currentLang === "pt" ? "Ver original" : "See original" : this.currentLang === "pt" ? "Traduzir comentário" : "Translate comment"}">
+            ${K ? `
+              <button class="sl-translate-btn btn-toggle-translate ${e.isShowingTranslation ? "sl-translated" : ""}" data-comment-id="${r}" part="translate-btn" title="${e.isShowingTranslation ? this.currentLang === "pt" ? "Ver original" : "See original" : this.currentLang === "pt" ? "Traduzir comentário" : "Translate comment"}">
                 <span>${this._isTranslatingId === e.id ? "⏳" : e.isShowingTranslation ? "✨" : "🌐"}</span>
-                <span>${this._isTranslatingId === e.id ? this.currentLang === "pt" ? "Traduzindo..." : "Translating..." : e.isShowingTranslation ? this.currentLang === "pt" ? `Traduzido do ${G} • Ver original` : `Translated from ${G} • See original` : this.currentLang === "pt" ? `Publicado em ${G} • Traduzir` : `Published in ${G} • Translate`}</span>
+                <span>${this._isTranslatingId === e.id ? this.currentLang === "pt" ? "Traduzindo..." : "Translating..." : e.isShowingTranslation ? this.currentLang === "pt" ? `Traduzido do ${M} • Ver original` : `Translated from ${M} • See original` : this.currentLang === "pt" ? `Publicado em ${M} • Traduzir` : `Published in ${M} • Translate`}</span>
               </button>
             ` : ""}
 
-            <button class="sl-audio-btn ${_ ? "sl-audio-playing" : ""}" data-speak-id="${e.id}" data-text="${encodeURIComponent(j)}" data-lang="${e.isShowingTranslation ? B : U}" part="audio-btn">
-              <span>${v}</span>
+            <button class="sl-audio-btn ${x ? "sl-audio-playing" : ""}" data-speak-id="${r}" data-text="${encodeURIComponent(I)}" data-lang="${e.isShowingTranslation ? H : D}" part="audio-btn">
+              <span>${A}</span>
             </button>
           </div>
         </div>
 
         <!-- Formulário de Resposta Aninhada Inline -->
-        ${y ? `
+        ${E ? `
           <div class="sl-inline-composer">
-            <textarea id="reply-textarea-${e.id}" placeholder="${this.currentLang === "pt" ? `Respondendo para @${this.escapeHtml(e.author.login)}...` : `Replying to @${this.escapeHtml(e.author.login)}...`}">${this.escapeHtml(this._replyText)}</textarea>
+            <textarea id="reply-textarea-${r}" placeholder="${this.currentLang === "pt" ? `Respondendo para @${O}...` : `Replying to @${O}...`}">${this.escapeHtml(this._replyText)}</textarea>
             <div class="sl-inline-footer">
-              <button class="sl-btn sl-btn-secondary btn-cancel-reply" data-comment-id="${e.id}">
+              <button class="sl-btn sl-btn-secondary btn-cancel-reply" data-comment-id="${r}">
                 ${this.currentLang === "pt" ? "Cancelar" : "Cancel"}
               </button>
-              <button class="sl-btn sl-btn-primary btn-send-reply" data-comment-id="${e.id}" data-parent-id="${o || e.id}">
+              <button class="sl-btn sl-btn-primary btn-send-reply" data-comment-id="${r}" data-parent-id="${Z}">
                 ${this.currentLang === "pt" ? "Responder" : "Reply"}
               </button>
             </div>
@@ -5832,14 +6036,14 @@ ${i}
 
         <!-- Respostas Aninhadas (Threads Estilo LinkedIn com Linha Guia) -->
         ${!t && e.replies && e.replies.length > 0 ? (() => {
-      const z = e.replies.length, Q = this._expandedThreads.has(e.id), me = Q || z <= 2 ? e.replies : e.replies.slice(0, 2), J = z - 2;
+      const z = e.replies.length, J = this._expandedThreads.has(e.id), c = J || z <= 2 ? e.replies : e.replies.slice(0, 2), m = z - 2;
       return `
                   <div class="sl-thread">
-                    ${me.map((te) => this.renderCommentCard(te, !0, e.id)).join("")}
+                    ${c.map((_) => this.renderCommentCard(_, !0, e.id)).join("")}
                     ${z > 2 ? `
-                      <button class="sl-thread-toggle-btn" data-thread-id="${e.id}" part="thread-toggle-btn">
-                        <span>${Q ? "▴" : "💬"}</span>
-                        <span>${Q ? this.currentLang === "pt" ? "Recolher respostas" : "Collapse replies" : this.currentLang === "pt" ? `Ver mais ${J} resposta${J > 1 ? "s" : ""} ▾` : `View ${J} more repl${J > 1 ? "ies" : "y"} ▾`}</span>
+                      <button class="sl-thread-toggle-btn" data-thread-id="${r}" part="thread-toggle-btn">
+                        <span>${J ? "▴" : "💬"}</span>
+                        <span>${J ? this.currentLang === "pt" ? "Recolher respostas" : "Collapse replies" : this.currentLang === "pt" ? `Ver mais ${m} resposta${m > 1 ? "s" : ""} ▾` : `View ${m} more repl${m > 1 ? "ies" : "y"} ▾`}</span>
                       </button>
                     ` : ""}
                   </div>
@@ -5855,140 +6059,140 @@ ${i}
     if (!this.shadowRoot) return;
     const e = this.shadowRoot.getElementById("tab-write"), t = this.shadowRoot.getElementById("tab-preview"), o = this.shadowRoot.getElementById("composer-textarea");
     if (o) {
-      const l = () => {
+      const c = () => {
         this._savedComposerSelection = {
           start: o.selectionStart ?? 0,
           end: o.selectionEnd ?? 0
         };
       };
       o.addEventListener("input", () => {
-        this._composerText = o.value, l(), o.style.height = "auto", o.style.height = `${o.scrollHeight}px`;
-      }), o.addEventListener("click", l), o.addEventListener("keyup", l), o.addEventListener("select", l);
+        this._composerText = o.value, c(), o.style.height = "auto", o.style.height = `${o.scrollHeight}px`;
+      }), o.addEventListener("click", c), o.addEventListener("keyup", c), o.addEventListener("select", c);
     }
     e && e.addEventListener("click", () => {
       this._activeTab = "write", this.render();
     }), t && t.addEventListener("click", () => {
       o && (this._composerText = o.value), this._activeTab = "preview", this.render();
     });
-    const s = this.shadowRoot.getElementById("btn-sort-toggle");
-    s && s.addEventListener("click", () => {
+    const r = this.shadowRoot.getElementById("btn-sort-toggle");
+    r && r.addEventListener("click", () => {
       this._order = this._order === "oldest" ? "newest" : "oldest", this._currentPage = 1, this.render();
     });
-    const r = this.shadowRoot.getElementById("btn-code-toggle");
-    r && r.addEventListener("click", (l) => {
-      var w;
-      l.stopPropagation();
-      const g = (w = this.shadowRoot) == null ? void 0 : w.getElementById("composer-textarea");
-      if (g) {
-        const h = g.selectionStart ?? this._composerText.length, m = g.selectionEnd ?? this._composerText.length;
-        if (this._savedComposerSelection = { start: h, end: m }, m > h && g.value.substring(h, m).trim().length > 0) {
+    const s = this.shadowRoot.getElementById("btn-code-toggle");
+    s && s.addEventListener("click", (c) => {
+      var _;
+      c.stopPropagation();
+      const m = (_ = this.shadowRoot) == null ? void 0 : _.getElementById("composer-textarea");
+      if (m) {
+        const p = m.selectionStart ?? this._composerText.length, v = m.selectionEnd ?? this._composerText.length;
+        if (this._savedComposerSelection = { start: p, end: v }, v > p && m.value.substring(p, v).trim().length > 0) {
           this.insertCodeBlock("typescript");
           return;
         }
       }
       this._isCodePickerOpen = !this._isCodePickerOpen, this.render();
-    }), this.shadowRoot.querySelectorAll(".sl-code-lang-btn").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const w = l.getAttribute("data-lang") || "typescript";
-        this.insertCodeBlock(w);
+    }), this.shadowRoot.querySelectorAll(".sl-code-lang-btn").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const _ = c.getAttribute("data-lang") || "typescript";
+        this.insertCodeBlock(_);
       });
     });
     const a = this.shadowRoot.getElementById("btn-font-toggle");
     a && a.addEventListener("click", () => {
       this._fontMode = this._fontMode === "default" ? "monospace" : "default", this.render();
     });
-    const c = this.shadowRoot.getElementById("btn-emoji-toggle");
-    c && c.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isEmojiPickerOpen = !this._isEmojiPickerOpen, this.render();
+    const l = this.shadowRoot.getElementById("btn-emoji-toggle");
+    l && l.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isEmojiPickerOpen = !this._isEmojiPickerOpen, this.render();
     });
-    const n = this.shadowRoot.getElementById("emoji-scroll-container"), p = this.shadowRoot.getElementById("btn-emoji-scroll-up"), L = this.shadowRoot.getElementById("btn-emoji-scroll-down"), u = this.shadowRoot.getElementById("btn-emoji-close");
-    p && n && p.addEventListener("click", (l) => {
-      l.stopPropagation(), n.scrollBy({ top: -90, behavior: "smooth" });
-    }), L && n && L.addEventListener("click", (l) => {
-      l.stopPropagation(), n.scrollBy({ top: 90, behavior: "smooth" });
-    }), u && u.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isEmojiPickerOpen = !1, this.render();
+    const n = this.shadowRoot.getElementById("emoji-scroll-container"), u = this.shadowRoot.getElementById("btn-emoji-scroll-up"), L = this.shadowRoot.getElementById("btn-emoji-scroll-down"), g = this.shadowRoot.getElementById("btn-emoji-close");
+    u && n && u.addEventListener("click", (c) => {
+      c.stopPropagation(), n.scrollBy({ top: -90, behavior: "smooth" });
+    }), L && n && L.addEventListener("click", (c) => {
+      c.stopPropagation(), n.scrollBy({ top: 90, behavior: "smooth" });
+    }), g && g.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isEmojiPickerOpen = !1, this.render();
     });
-    const _ = this.shadowRoot.getElementById("btn-skin-tone-toggle");
-    _ && _.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isSkinTonePanelOpen = !this._isSkinTonePanelOpen, this._activeTonePickerEmoji = null, this.render();
-    }), this.shadowRoot.querySelectorAll(".sl-tone-btn").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const w = l.dataset.toneMod || "default", h = w === "default" ? "default" : w;
-        this.saveSkinTonePreference(h);
-        const m = this._activeTonePickerEmoji;
-        if (this._isSkinTonePanelOpen = !1, this._activeTonePickerEmoji = null, m) {
-          const E = ne(m, h === "default" ? "" : h);
-          this.insertTextAtCursor(E);
+    const $ = this.shadowRoot.getElementById("btn-skin-tone-toggle");
+    $ && $.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isSkinTonePanelOpen = !this._isSkinTonePanelOpen, this._activeTonePickerEmoji = null, this.render();
+    }), this.shadowRoot.querySelectorAll(".sl-tone-btn").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const _ = c.dataset.toneMod || "default", p = _ === "default" ? "default" : _;
+        this.saveSkinTonePreference(p);
+        const v = this._activeTonePickerEmoji;
+        if (this._isSkinTonePanelOpen = !1, this._activeTonePickerEmoji = null, v) {
+          const C = pe(v, p === "default" ? "" : p);
+          this.insertTextAtCursor(C);
         } else
           this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".sl-emoji-item").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const w = l.dataset.toneable === "true", h = l.dataset.baseEmoji, m = l.dataset.emoji;
-        if (w && h && this._selectedSkinTone === null) {
-          this._activeTonePickerEmoji = h, this._isSkinTonePanelOpen = !0, this.render();
+    }), this.shadowRoot.querySelectorAll(".sl-emoji-item").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const _ = c.dataset.toneable === "true", p = c.dataset.baseEmoji, v = c.dataset.emoji;
+        if (_ && p && this._selectedSkinTone === null) {
+          this._activeTonePickerEmoji = p, this._isSkinTonePanelOpen = !0, this.render();
           return;
         }
-        m && this.insertTextAtCursor(m);
+        v && this.insertTextAtCursor(v);
       });
     });
-    const $ = this.shadowRoot.getElementById("btn-insert-gif");
-    $ && $.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isEmojiPickerOpen = !1, this._isMediaModalOpen = !0, this._isManagingRecentGifs = !1, this._isConfirmingClearGifs = !1, this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = null, this.render();
+    const w = this.shadowRoot.getElementById("btn-insert-gif");
+    w && w.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isEmojiPickerOpen = !1, this._isMediaModalOpen = !0, this._isManagingRecentGifs = !1, this._isConfirmingClearGifs = !1, this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = null, this.render();
     });
-    const v = this.shadowRoot.getElementById("btn-insert-image");
-    if (v && v.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isEmojiPickerOpen = !1, this._isImageModalOpen = !0, this._isManagingRecentImages = !1, this._isConfirmingClearImages = !1, this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = null, this.render();
+    const b = this.shadowRoot.getElementById("btn-insert-image");
+    if (b && b.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isEmojiPickerOpen = !1, this._isImageModalOpen = !0, this._isManagingRecentImages = !1, this._isConfirmingClearImages = !1, this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = null, this.render();
     }), this._isMediaModalOpen) {
-      const l = this.shadowRoot.getElementById("media-modal-backdrop"), g = this.shadowRoot.getElementById("btn-close-media-modal"), w = this.shadowRoot.getElementById("btn-cancel-media-modal"), h = this.shadowRoot.getElementById("btn-confirm-media-modal"), m = this.shadowRoot.getElementById("media-url-input"), E = this.shadowRoot.getElementById("media-alt-input"), x = this.shadowRoot.getElementById("media-url-preview-card"), O = this.shadowRoot.getElementById("media-url-preview-img"), C = this.shadowRoot.getElementById("media-modal-error-box"), P = this.shadowRoot.getElementById("media-modal-error-text"), H = this.currentLang === "pt", Y = (b) => {
-        this._mediaModalUrl = b;
-        const S = b.trim();
-        if (S.length > 0) {
-          const R = X(S);
-          R.safe ? (this._mediaModalError = null, C && (C.style.display = "none"), x && (x.style.display = "flex"), O && (O.style.display = "block", O.src = S)) : (this._mediaModalError = R.reason || (H ? "Link inválido." : "Invalid link."), x && (x.style.display = "none"), P && (P.textContent = this._mediaModalError), C && (C.style.display = "flex"));
+      const c = this.shadowRoot.getElementById("media-modal-backdrop"), m = this.shadowRoot.getElementById("btn-close-media-modal"), _ = this.shadowRoot.getElementById("btn-cancel-media-modal"), p = this.shadowRoot.getElementById("btn-confirm-media-modal"), v = this.shadowRoot.getElementById("media-url-input"), C = this.shadowRoot.getElementById("media-alt-input"), k = this.shadowRoot.getElementById("media-url-preview-card"), U = this.shadowRoot.getElementById("media-url-preview-img"), S = this.shadowRoot.getElementById("media-modal-error-box"), B = this.shadowRoot.getElementById("media-modal-error-text"), N = this.currentLang === "pt", q = (y) => {
+        this._mediaModalUrl = y;
+        const T = y.trim();
+        if (T.length > 0) {
+          const P = V(T);
+          P.safe ? (this._mediaModalError = null, S && (S.style.display = "none"), k && (k.style.display = "flex"), U && (U.style.display = "block", U.src = T)) : (this._mediaModalError = P.reason || (N ? "Link inválido." : "Invalid link."), k && (k.style.display = "none"), B && (B.textContent = this._mediaModalError), S && (S.style.display = "flex"));
         } else
-          this._mediaModalError = null, x && (x.style.display = "none"), C && (C.style.display = "none");
+          this._mediaModalError = null, k && (k.style.display = "none"), S && (S.style.display = "none");
       }, W = () => {
         this._isMediaModalOpen = !1, this._isManagingRecentGifs = !1, this._isConfirmingClearGifs = !1, this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = null, this.render();
       };
-      g && g.addEventListener("click", W), w && w.addEventListener("click", W), l && l.addEventListener("click", (b) => {
-        b.target === l && W();
-      }), m && (m.addEventListener("keydown", (b) => {
-        b.stopPropagation();
-      }), m.addEventListener("input", () => {
-        Y(m.value);
-      }), m.addEventListener("paste", () => {
-        setTimeout(() => Y(m.value), 0);
-      })), E && (E.addEventListener("keydown", (b) => {
-        b.stopPropagation();
-      }), E.addEventListener("input", () => {
-        this._mediaModalAlt = E.value;
+      m && m.addEventListener("click", W), _ && _.addEventListener("click", W), c && c.addEventListener("click", (y) => {
+        y.target === c && W();
+      }), v && (v.addEventListener("keydown", (y) => {
+        y.stopPropagation();
+      }), v.addEventListener("input", () => {
+        q(v.value);
+      }), v.addEventListener("paste", () => {
+        setTimeout(() => q(v.value), 0);
+      })), C && (C.addEventListener("keydown", (y) => {
+        y.stopPropagation();
+      }), C.addEventListener("input", () => {
+        this._mediaModalAlt = C.value;
       }));
-      const Z = this.shadowRoot.getElementById("btn-save-gif-collection");
-      Z && Z.addEventListener("click", (b) => {
-        b.stopPropagation();
-        const S = (m ? m.value : this._mediaModalUrl).trim(), R = (E ? E.value : this._mediaModalAlt).trim() || "GIF";
-        if (!S) {
-          this._mediaModalError = H ? "Por favor, insira a URL do GIF antes de salvar." : "Please enter a GIF URL before saving.", P && (P.textContent = this._mediaModalError), C && (C.style.display = "flex");
+      const X = this.shadowRoot.getElementById("btn-save-gif-collection");
+      X && X.addEventListener("click", (y) => {
+        y.stopPropagation();
+        const T = (v ? v.value : this._mediaModalUrl).trim(), P = (C ? C.value : this._mediaModalAlt).trim() || "GIF";
+        if (!T) {
+          this._mediaModalError = N ? "Por favor, insira a URL do GIF antes de salvar." : "Please enter a GIF URL before saving.", B && (B.textContent = this._mediaModalError), S && (S.style.display = "flex");
           return;
         }
-        const N = X(S);
-        if (!N.safe) {
-          this._mediaModalError = N.reason || (H ? "URL inválida ou não segura." : "Invalid or unsafe URL."), P && (P.textContent = this._mediaModalError), C && (C.style.display = "flex");
+        const G = V(T);
+        if (!G.safe) {
+          this._mediaModalError = G.reason || (N ? "URL inválida ou não segura." : "Invalid or unsafe URL."), B && (B.textContent = this._mediaModalError), S && (S.style.display = "flex");
           return;
         }
-        ke(S, R), this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = H ? "GIF salvo na sua coleção!" : "GIF saved to collection!", this.render(), setTimeout(() => {
+        Re(T, P), this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = N ? "GIF salvo na sua coleção!" : "GIF saved to collection!", this.render(), setTimeout(() => {
           this._isMediaModalOpen && this._mediaModalSuccess && (this._mediaModalSuccess = null, this.render());
         }, 2500);
-      }), this.shadowRoot.querySelectorAll(".sl-recent-gif-item").forEach((b) => {
-        let S = null, R = !1;
-        b.addEventListener("touchstart", () => {
-          R = !1, S = setTimeout(() => {
-            if (!R) {
+      }), this.shadowRoot.querySelectorAll(".sl-recent-gif-item").forEach((y) => {
+        let T = null, P = !1;
+        y.addEventListener("touchstart", () => {
+          P = !1, T = setTimeout(() => {
+            if (!P) {
               if (this._isManagingRecentGifs = !0, "vibrate" in navigator)
                 try {
                   navigator.vibrate(50);
@@ -5997,100 +6201,100 @@ ${i}
               this.render();
             }
           }, 450);
-        }, { passive: !0 }), b.addEventListener("touchmove", () => {
-          R = !0, S && clearTimeout(S);
-        }, { passive: !0 }), b.addEventListener("touchend", () => {
-          S && clearTimeout(S);
-        }), b.addEventListener("click", () => {
+        }, { passive: !0 }), y.addEventListener("touchmove", () => {
+          P = !0, T && clearTimeout(T);
+        }, { passive: !0 }), y.addEventListener("touchend", () => {
+          T && clearTimeout(T);
+        }), y.addEventListener("click", () => {
           if (this._isManagingRecentGifs)
             return;
-          const N = b.getAttribute("data-url") || "", ie = b.getAttribute("data-alt") || "";
-          m && (m.value = N), E && (E.value = ie), this._mediaModalAlt = ie, Y(N);
+          const G = y.getAttribute("data-url") || "", ce = y.getAttribute("data-alt") || "";
+          v && (v.value = G), C && (C.value = ce), this._mediaModalAlt = ce, q(G);
         });
       });
-      const oe = this.shadowRoot.getElementById("btn-manage-recent-gifs");
-      oe && oe.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isManagingRecentGifs = !this._isManagingRecentGifs, this.render();
-      }), this.shadowRoot.querySelectorAll(".sl-btn-delete-recent-gif").forEach((b) => {
-        b.addEventListener("click", (S) => {
-          S.stopPropagation();
-          const R = b.getAttribute("data-url") || "";
-          R && (Pe(R), le().length === 0 && (this._isManagingRecentGifs = !1), this.render());
+      const ae = this.shadowRoot.getElementById("btn-manage-recent-gifs");
+      ae && ae.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isManagingRecentGifs = !this._isManagingRecentGifs, this.render();
+      }), this.shadowRoot.querySelectorAll(".sl-btn-delete-recent-gif").forEach((y) => {
+        y.addEventListener("click", (T) => {
+          T.stopPropagation();
+          const P = y.getAttribute("data-url") || "";
+          P && (Qe(P), ge().length === 0 && (this._isManagingRecentGifs = !1), this.render());
         });
       });
-      const re = this.shadowRoot.getElementById("btn-clear-recent-gifs");
-      re && re.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isConfirmingClearGifs = !0, this.render();
+      const ie = this.shadowRoot.getElementById("btn-clear-recent-gifs");
+      ie && ie.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isConfirmingClearGifs = !0, this.render();
       });
-      const se = this.shadowRoot.getElementById("btn-confirm-clear-gifs-yes");
-      se && se.addEventListener("click", (b) => {
-        b.stopPropagation(), Be(), this._isConfirmingClearGifs = !1, this._isManagingRecentGifs = !1, this.render();
+      const ne = this.shadowRoot.getElementById("btn-confirm-clear-gifs-yes");
+      ne && ne.addEventListener("click", (y) => {
+        y.stopPropagation(), Ze(), this._isConfirmingClearGifs = !1, this._isManagingRecentGifs = !1, this.render();
       });
-      const ae = this.shadowRoot.getElementById("btn-confirm-clear-gifs-no");
-      ae && ae.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isConfirmingClearGifs = !1, this.render();
-      }), h && h.addEventListener("click", () => {
-        const b = (m ? m.value : this._mediaModalUrl).trim(), S = (E ? E.value : this._mediaModalAlt).trim() || "GIF";
-        if (!b) {
-          this._mediaModalError = H ? "Por favor, insira a URL do GIF." : "Please enter a GIF URL.", P && (P.textContent = this._mediaModalError), C && (C.style.display = "flex"), x && (x.style.display = "none");
+      const le = this.shadowRoot.getElementById("btn-confirm-clear-gifs-no");
+      le && le.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isConfirmingClearGifs = !1, this.render();
+      }), p && p.addEventListener("click", () => {
+        const y = (v ? v.value : this._mediaModalUrl).trim(), T = (C ? C.value : this._mediaModalAlt).trim() || "GIF";
+        if (!y) {
+          this._mediaModalError = N ? "Por favor, insira a URL do GIF." : "Please enter a GIF URL.", B && (B.textContent = this._mediaModalError), S && (S.style.display = "flex"), k && (k.style.display = "none");
           return;
         }
-        const R = X(b);
-        if (!R.safe) {
-          this._mediaModalError = R.reason || (H ? "URL inválida ou não segura." : "Invalid or unsafe URL."), P && (P.textContent = this._mediaModalError), C && (C.style.display = "flex"), x && (x.style.display = "none");
+        const P = V(y);
+        if (!P.safe) {
+          this._mediaModalError = P.reason || (N ? "URL inválida ou não segura." : "Invalid or unsafe URL."), B && (B.textContent = this._mediaModalError), S && (S.style.display = "flex"), k && (k.style.display = "none");
           return;
         }
-        ke(b, S);
-        const N = `![${S}](${b})`;
-        this._isMediaModalOpen = !1, this._isManagingRecentGifs = !1, this._isConfirmingClearGifs = !1, this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = null, this.insertTextAtCursor(N);
+        Re(y, T);
+        const G = `![${T}](${y})`;
+        this._isMediaModalOpen = !1, this._isManagingRecentGifs = !1, this._isConfirmingClearGifs = !1, this._mediaModalUrl = "", this._mediaModalAlt = "", this._mediaModalError = null, this._mediaModalSuccess = null, this.insertTextAtCursor(G);
       });
     }
     if (this._isImageModalOpen) {
-      const l = this.shadowRoot.getElementById("image-modal-backdrop"), g = this.shadowRoot.getElementById("btn-close-image-modal"), w = this.shadowRoot.getElementById("btn-cancel-image-modal"), h = this.shadowRoot.getElementById("btn-confirm-image-modal"), m = this.shadowRoot.getElementById("image-url-input"), E = this.shadowRoot.getElementById("image-alt-input"), x = this.shadowRoot.getElementById("image-url-preview-card"), O = this.shadowRoot.getElementById("image-url-preview-img"), C = this.shadowRoot.getElementById("image-modal-error-box"), P = this.shadowRoot.getElementById("image-modal-error-text"), H = this.currentLang === "pt", Y = (b) => {
-        this._imageModalUrl = b;
-        const S = b.trim();
-        if (S.length > 0) {
-          const R = X(S);
-          R.safe ? (this._imageModalError = null, C && (C.style.display = "none"), x && (x.style.display = "flex"), O && (O.style.display = "block", O.src = S)) : (this._imageModalError = R.reason || (H ? "Link inválido." : "Invalid link."), x && (x.style.display = "none"), P && (P.textContent = this._imageModalError), C && (C.style.display = "flex"));
+      const c = this.shadowRoot.getElementById("image-modal-backdrop"), m = this.shadowRoot.getElementById("btn-close-image-modal"), _ = this.shadowRoot.getElementById("btn-cancel-image-modal"), p = this.shadowRoot.getElementById("btn-confirm-image-modal"), v = this.shadowRoot.getElementById("image-url-input"), C = this.shadowRoot.getElementById("image-alt-input"), k = this.shadowRoot.getElementById("image-url-preview-card"), U = this.shadowRoot.getElementById("image-url-preview-img"), S = this.shadowRoot.getElementById("image-modal-error-box"), B = this.shadowRoot.getElementById("image-modal-error-text"), N = this.currentLang === "pt", q = (y) => {
+        this._imageModalUrl = y;
+        const T = y.trim();
+        if (T.length > 0) {
+          const P = V(T);
+          P.safe ? (this._imageModalError = null, S && (S.style.display = "none"), k && (k.style.display = "flex"), U && (U.style.display = "block", U.src = T)) : (this._imageModalError = P.reason || (N ? "Link inválido." : "Invalid link."), k && (k.style.display = "none"), B && (B.textContent = this._imageModalError), S && (S.style.display = "flex"));
         } else
-          this._imageModalError = null, x && (x.style.display = "none"), C && (C.style.display = "none");
+          this._imageModalError = null, k && (k.style.display = "none"), S && (S.style.display = "none");
       }, W = () => {
         this._isImageModalOpen = !1, this._isManagingRecentImages = !1, this._isConfirmingClearImages = !1, this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = null, this.render();
       };
-      g && g.addEventListener("click", W), w && w.addEventListener("click", W), l && l.addEventListener("click", (b) => {
-        b.target === l && W();
-      }), m && (m.addEventListener("keydown", (b) => {
-        b.stopPropagation();
-      }), m.addEventListener("input", () => {
-        Y(m.value);
-      }), m.addEventListener("paste", () => {
-        setTimeout(() => Y(m.value), 0);
-      })), E && (E.addEventListener("keydown", (b) => {
-        b.stopPropagation();
-      }), E.addEventListener("input", () => {
-        this._imageModalAlt = E.value;
+      m && m.addEventListener("click", W), _ && _.addEventListener("click", W), c && c.addEventListener("click", (y) => {
+        y.target === c && W();
+      }), v && (v.addEventListener("keydown", (y) => {
+        y.stopPropagation();
+      }), v.addEventListener("input", () => {
+        q(v.value);
+      }), v.addEventListener("paste", () => {
+        setTimeout(() => q(v.value), 0);
+      })), C && (C.addEventListener("keydown", (y) => {
+        y.stopPropagation();
+      }), C.addEventListener("input", () => {
+        this._imageModalAlt = C.value;
       }));
-      const Z = this.shadowRoot.getElementById("btn-save-image-collection");
-      Z && Z.addEventListener("click", (b) => {
-        b.stopPropagation();
-        const S = (m ? m.value : this._imageModalUrl).trim(), R = (E ? E.value : this._imageModalAlt).trim() || (H ? "Imagem" : "Image");
-        if (!S) {
-          this._imageModalError = H ? "Por favor, insira a URL da imagem antes de salvar." : "Please enter an image URL before saving.", P && (P.textContent = this._imageModalError), C && (C.style.display = "flex");
+      const X = this.shadowRoot.getElementById("btn-save-image-collection");
+      X && X.addEventListener("click", (y) => {
+        y.stopPropagation();
+        const T = (v ? v.value : this._imageModalUrl).trim(), P = (C ? C.value : this._imageModalAlt).trim() || (N ? "Imagem" : "Image");
+        if (!T) {
+          this._imageModalError = N ? "Por favor, insira a URL da imagem antes de salvar." : "Please enter an image URL before saving.", B && (B.textContent = this._imageModalError), S && (S.style.display = "flex");
           return;
         }
-        const N = X(S);
-        if (!N.safe) {
-          this._imageModalError = N.reason || (H ? "URL inválida ou não segura." : "Invalid or unsafe URL."), P && (P.textContent = this._imageModalError), C && (C.style.display = "flex");
+        const G = V(T);
+        if (!G.safe) {
+          this._imageModalError = G.reason || (N ? "URL inválida ou não segura." : "Invalid or unsafe URL."), B && (B.textContent = this._imageModalError), S && (S.style.display = "flex");
           return;
         }
-        Ee(S, R), this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = H ? "Imagem salva na sua coleção!" : "Image saved to collection!", this.render(), setTimeout(() => {
+        Pe(T, P), this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = N ? "Imagem salva na sua coleção!" : "Image saved to collection!", this.render(), setTimeout(() => {
           this._isImageModalOpen && this._imageModalSuccess && (this._imageModalSuccess = null, this.render());
         }, 2500);
-      }), this.shadowRoot.querySelectorAll(".sl-recent-image-item").forEach((b) => {
-        let S = null, R = !1;
-        b.addEventListener("touchstart", () => {
-          R = !1, S = setTimeout(() => {
-            if (!R) {
+      }), this.shadowRoot.querySelectorAll(".sl-recent-image-item").forEach((y) => {
+        let T = null, P = !1;
+        y.addEventListener("touchstart", () => {
+          P = !1, T = setTimeout(() => {
+            if (!P) {
               if (this._isManagingRecentImages = !0, "vibrate" in navigator)
                 try {
                   navigator.vibrate(50);
@@ -6099,259 +6303,259 @@ ${i}
               this.render();
             }
           }, 450);
-        }, { passive: !0 }), b.addEventListener("touchmove", () => {
-          R = !0, S && clearTimeout(S);
-        }, { passive: !0 }), b.addEventListener("touchend", () => {
-          S && clearTimeout(S);
-        }), b.addEventListener("click", () => {
+        }, { passive: !0 }), y.addEventListener("touchmove", () => {
+          P = !0, T && clearTimeout(T);
+        }, { passive: !0 }), y.addEventListener("touchend", () => {
+          T && clearTimeout(T);
+        }), y.addEventListener("click", () => {
           if (this._isManagingRecentImages)
             return;
-          const N = b.getAttribute("data-url") || "", ie = b.getAttribute("data-alt") || "";
-          m && (m.value = N), E && (E.value = ie), this._imageModalAlt = ie, Y(N);
+          const G = y.getAttribute("data-url") || "", ce = y.getAttribute("data-alt") || "";
+          v && (v.value = G), C && (C.value = ce), this._imageModalAlt = ce, q(G);
         });
       });
-      const oe = this.shadowRoot.getElementById("btn-manage-recent-images");
-      oe && oe.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isManagingRecentImages = !this._isManagingRecentImages, this.render();
-      }), this.shadowRoot.querySelectorAll(".sl-btn-delete-recent-image").forEach((b) => {
-        b.addEventListener("click", (S) => {
-          S.stopPropagation();
-          const R = b.getAttribute("data-url") || "";
-          R && (je(R), ce().length === 0 && (this._isManagingRecentImages = !1), this.render());
+      const ae = this.shadowRoot.getElementById("btn-manage-recent-images");
+      ae && ae.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isManagingRecentImages = !this._isManagingRecentImages, this.render();
+      }), this.shadowRoot.querySelectorAll(".sl-btn-delete-recent-image").forEach((y) => {
+        y.addEventListener("click", (T) => {
+          T.stopPropagation();
+          const P = y.getAttribute("data-url") || "";
+          P && (Je(P), me().length === 0 && (this._isManagingRecentImages = !1), this.render());
         });
       });
-      const re = this.shadowRoot.getElementById("btn-clear-recent-images");
-      re && re.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isConfirmingClearImages = !0, this.render();
+      const ie = this.shadowRoot.getElementById("btn-clear-recent-images");
+      ie && ie.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isConfirmingClearImages = !0, this.render();
       });
-      const se = this.shadowRoot.getElementById("btn-confirm-clear-images-yes");
-      se && se.addEventListener("click", (b) => {
-        b.stopPropagation(), ze(), this._isConfirmingClearImages = !1, this._isManagingRecentImages = !1, this.render();
+      const ne = this.shadowRoot.getElementById("btn-confirm-clear-images-yes");
+      ne && ne.addEventListener("click", (y) => {
+        y.stopPropagation(), Ve(), this._isConfirmingClearImages = !1, this._isManagingRecentImages = !1, this.render();
       });
-      const ae = this.shadowRoot.getElementById("btn-confirm-clear-images-no");
-      ae && ae.addEventListener("click", (b) => {
-        b.stopPropagation(), this._isConfirmingClearImages = !1, this.render();
-      }), h && h.addEventListener("click", () => {
-        const b = (m ? m.value : this._imageModalUrl).trim(), S = (E ? E.value : this._imageModalAlt).trim() || (H ? "Imagem" : "Image");
-        if (!b) {
-          this._imageModalError = H ? "Por favor, insira a URL da imagem." : "Please enter an image URL.", P && (P.textContent = this._imageModalError), C && (C.style.display = "flex"), x && (x.style.display = "none");
+      const le = this.shadowRoot.getElementById("btn-confirm-clear-images-no");
+      le && le.addEventListener("click", (y) => {
+        y.stopPropagation(), this._isConfirmingClearImages = !1, this.render();
+      }), p && p.addEventListener("click", () => {
+        const y = (v ? v.value : this._imageModalUrl).trim(), T = (C ? C.value : this._imageModalAlt).trim() || (N ? "Imagem" : "Image");
+        if (!y) {
+          this._imageModalError = N ? "Por favor, insira a URL da imagem." : "Please enter an image URL.", B && (B.textContent = this._imageModalError), S && (S.style.display = "flex"), k && (k.style.display = "none");
           return;
         }
-        const R = X(b);
-        if (!R.safe) {
-          this._imageModalError = R.reason || (H ? "URL inválida ou não segura." : "Invalid or unsafe URL."), P && (P.textContent = this._imageModalError), C && (C.style.display = "flex"), x && (x.style.display = "none");
+        const P = V(y);
+        if (!P.safe) {
+          this._imageModalError = P.reason || (N ? "URL inválida ou não segura." : "Invalid or unsafe URL."), B && (B.textContent = this._imageModalError), S && (S.style.display = "flex"), k && (k.style.display = "none");
           return;
         }
-        Ee(b, S);
-        const N = `![${S}](${b})`;
-        this._isImageModalOpen = !1, this._isManagingRecentImages = !1, this._isConfirmingClearImages = !1, this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = null, this.insertTextAtCursor(N);
+        Pe(y, T);
+        const G = `![${T}](${y})`;
+        this._isImageModalOpen = !1, this._isManagingRecentImages = !1, this._isConfirmingClearImages = !1, this._imageModalUrl = "", this._imageModalAlt = "", this._imageModalError = null, this._imageModalSuccess = null, this.insertTextAtCursor(G);
       });
     }
-    const I = this.shadowRoot.getElementById("btn-login-submit");
-    I && I.addEventListener("click", () => {
+    const A = this.shadowRoot.getElementById("btn-login-submit");
+    A && A.addEventListener("click", () => {
       this.loginWithGitHub();
     });
-    const B = this.shadowRoot.getElementById("btn-logout");
-    B && B.addEventListener("click", () => {
+    const R = this.shadowRoot.getElementById("btn-logout");
+    R && R.addEventListener("click", () => {
       this.logout();
     });
-    const U = this.shadowRoot.getElementById("btn-submit");
-    U && U.addEventListener("click", async () => {
-      const l = this._composerText.trim();
-      if (!l) {
+    const H = this.shadowRoot.getElementById("btn-submit");
+    H && H.addEventListener("click", async () => {
+      const c = this._composerText.trim();
+      if (!c) {
         alert(
           this.currentLang === "pt" ? "Por favor, escreva uma reflexão antes de publicar." : "Please write a note before posting."
         );
         return;
       }
-      await this.handlePostComment(l);
-    }), this.shadowRoot.querySelectorAll(".sl-reaction-trigger-btn").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        if (g.stopPropagation(), !this._currentUser) {
+      await this.handlePostComment(c);
+    }), this.shadowRoot.querySelectorAll(".sl-reaction-trigger-btn").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        if (m.stopPropagation(), !this._currentUser) {
           this.loginWithGitHub();
           return;
         }
-        const w = g.currentTarget, h = w.getAttribute("data-comment-id"), m = w.getAttribute("data-emoji") || "👍";
-        h && await this.handleToggleReaction(h, m);
+        const _ = m.currentTarget, p = _.getAttribute("data-comment-id"), v = _.getAttribute("data-emoji") || "👍";
+        p && await this.handleToggleReaction(p, v);
       });
-    }), this.shadowRoot.querySelectorAll(".sl-reaction-picker-item").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        if (g.stopPropagation(), !this._currentUser) {
+    }), this.shadowRoot.querySelectorAll(".sl-reaction-picker-item").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        if (m.stopPropagation(), !this._currentUser) {
           this.loginWithGitHub();
           return;
         }
-        const w = g.currentTarget, h = w.getAttribute("data-comment-id"), m = w.getAttribute("data-emoji"), E = w.closest(".sl-reaction-container");
-        E == null || E.classList.remove("sl-popover-open"), h && m && await this.handleToggleReaction(h, m);
+        const _ = m.currentTarget, p = _.getAttribute("data-comment-id"), v = _.getAttribute("data-emoji"), C = _.closest(".sl-reaction-container");
+        C == null || C.classList.remove("sl-popover-open"), p && v && await this.handleToggleReaction(p, v);
       });
-    }), this.shadowRoot.querySelectorAll(".sl-reaction-badge").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        if (g.stopPropagation(), !this._currentUser) {
+    }), this.shadowRoot.querySelectorAll(".sl-reaction-badge").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        if (m.stopPropagation(), !this._currentUser) {
           this.loginWithGitHub();
           return;
         }
-        const w = g.currentTarget, h = w.getAttribute("data-comment-id"), m = w.getAttribute("data-emoji");
-        h && m && await this.handleToggleReaction(h, m);
+        const _ = m.currentTarget, p = _.getAttribute("data-comment-id"), v = _.getAttribute("data-emoji");
+        p && v && await this.handleToggleReaction(p, v);
       });
-    }), this.shadowRoot.querySelectorAll(".sl-reaction-container").forEach((l) => {
-      l.addEventListener("mouseenter", () => {
-        l.classList.add("sl-popover-open");
-      }), l.addEventListener("mouseleave", () => {
-        l.classList.remove("sl-popover-open");
-      }), l.addEventListener("contextmenu", (g) => {
-        g.preventDefault(), l.classList.toggle("sl-popover-open");
+    }), this.shadowRoot.querySelectorAll(".sl-reaction-container").forEach((c) => {
+      c.addEventListener("mouseenter", () => {
+        c.classList.add("sl-popover-open");
+      }), c.addEventListener("mouseleave", () => {
+        c.classList.remove("sl-popover-open");
+      }), c.addEventListener("contextmenu", (m) => {
+        m.preventDefault(), c.classList.toggle("sl-popover-open");
       });
-    }), this.shadowRoot.querySelectorAll(".sl-reply-btn:not(.btn-toggle-translate)").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        var m;
-        const h = g.currentTarget.getAttribute("data-reply-to");
+    }), this.shadowRoot.querySelectorAll(".sl-reply-btn:not(.btn-toggle-translate)").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        var v;
+        const p = m.currentTarget.getAttribute("data-reply-to");
         if (!this._currentUser) {
           this.loginWithGitHub();
           return;
         }
-        if (this._replyingToId === h)
+        if (this._replyingToId === p)
           this._replyingToId = null, this._replyText = "";
         else {
-          this._replyingToId = h;
-          let E = "";
-          const x = this._comments.find((O) => O.id === h);
-          if (x)
-            E = x.author.login;
+          this._replyingToId = p;
+          let C = "";
+          const k = this._comments.find((U) => U.id === p);
+          if (k)
+            C = k.author.login;
           else
-            for (const O of this._comments) {
-              const C = (m = O.replies) == null ? void 0 : m.find((P) => P.id === h);
-              if (C) {
-                E = C.author.login;
+            for (const U of this._comments) {
+              const S = (v = U.replies) == null ? void 0 : v.find((B) => B.id === p);
+              if (S) {
+                C = S.author.login;
                 break;
               }
             }
-          this._replyText = E ? `@${E} ` : "";
+          this._replyText = C ? `@${C} ` : "";
         }
         this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".sl-thread-toggle-btn").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        const h = g.currentTarget.getAttribute("data-thread-id");
-        h && (this._expandedThreads.has(h) ? this._expandedThreads.delete(h) : this._expandedThreads.add(h), this.render());
+    }), this.shadowRoot.querySelectorAll(".sl-thread-toggle-btn").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        const p = m.currentTarget.getAttribute("data-thread-id");
+        p && (this._expandedThreads.has(p) ? this._expandedThreads.delete(p) : this._expandedThreads.add(p), this.render());
       });
-    }), this.shadowRoot.querySelectorAll(".btn-send-reply").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        var O;
-        const w = g.currentTarget, h = w.getAttribute("data-comment-id"), m = w.getAttribute("data-parent-id") || h, E = (O = this.shadowRoot) == null ? void 0 : O.getElementById(`reply-textarea-${h}`);
-        if (!E) return;
-        const x = E.value.trim();
-        !x || !m || await this.handlePostReply(m, x);
+    }), this.shadowRoot.querySelectorAll(".btn-send-reply").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        var U;
+        const _ = m.currentTarget, p = _.getAttribute("data-comment-id"), v = _.getAttribute("data-parent-id") || p, C = (U = this.shadowRoot) == null ? void 0 : U.getElementById(`reply-textarea-${p}`);
+        if (!C) return;
+        const k = C.value.trim();
+        !k || !v || await this.handlePostReply(v, k);
       });
-    }), this.shadowRoot.querySelectorAll(".btn-cancel-reply").forEach((l) => {
-      l.addEventListener("click", () => {
+    }), this.shadowRoot.querySelectorAll(".btn-cancel-reply").forEach((c) => {
+      c.addEventListener("click", () => {
         this._replyingToId = null, this._replyText = "", this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".btn-toggle-translate").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        const h = g.currentTarget.getAttribute("data-comment-id");
-        h && this.toggleTranslate(h);
+    }), this.shadowRoot.querySelectorAll(".btn-toggle-translate").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        const p = m.currentTarget.getAttribute("data-comment-id");
+        p && this.toggleTranslate(p);
       });
-    }), this.shadowRoot.querySelectorAll(".sl-audio-btn").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        const w = g.currentTarget, h = w.getAttribute("data-speak-id"), m = w.getAttribute("data-text"), E = w.getAttribute("data-lang") || void 0;
-        if (h && m) {
-          const x = decodeURIComponent(m);
-          this.toggleSpeak(h, x, E);
+    }), this.shadowRoot.querySelectorAll(".sl-audio-btn").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        const _ = m.currentTarget, p = _.getAttribute("data-speak-id"), v = _.getAttribute("data-text"), C = _.getAttribute("data-lang") || void 0;
+        if (p && v) {
+          const k = decodeURIComponent(v);
+          this.toggleSpeak(p, k, C);
         }
       });
-    }), this.shadowRoot.querySelectorAll(".sl-menu-btn").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-menu-id");
-        this._openMenuId = this._openMenuId === h ? null : h, this.render();
+    }), this.shadowRoot.querySelectorAll(".sl-menu-btn").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-menu-id");
+        this._openMenuId = this._openMenuId === p ? null : p, this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".btn-toggle-pin").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-comment-id");
-        h && await this.handleTogglePin(h);
+    }), this.shadowRoot.querySelectorAll(".btn-toggle-pin").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-comment-id");
+        p && await this.handleTogglePin(p);
       });
-    }), this.shadowRoot.querySelectorAll(".sl-pinned-badge-clickable").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-comment-id");
-        if (!h) return;
-        const m = this.currentLang === "pt" ? "Deseja realmente desafixar este comentário do topo?" : "Are you sure you want to unpin this comment from the top?";
-        window.confirm(m) && await this.handleTogglePin(h);
+    }), this.shadowRoot.querySelectorAll(".sl-pinned-badge-clickable").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-comment-id");
+        if (!p) return;
+        const v = this.currentLang === "pt" ? "Deseja realmente desafixar este comentário do topo?" : "Are you sure you want to unpin this comment from the top?";
+        window.confirm(v) && await this.handleTogglePin(p);
       });
-    }), this.shadowRoot.querySelectorAll(".btn-edit").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-comment-id");
-        this._editingId = h, this._openMenuId = null, this.render();
+    }), this.shadowRoot.querySelectorAll(".btn-edit").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-comment-id");
+        this._editingId = p, this._openMenuId = null, this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".btn-save-edit").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        var x;
-        const h = g.currentTarget.getAttribute("data-comment-id"), m = (x = this.shadowRoot) == null ? void 0 : x.getElementById(`edit-textarea-${h}`);
-        if (!m || !h) return;
-        const E = m.value.trim();
-        E && await this.handleSaveEdit(h, E);
+    }), this.shadowRoot.querySelectorAll(".btn-save-edit").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        var k;
+        const p = m.currentTarget.getAttribute("data-comment-id"), v = (k = this.shadowRoot) == null ? void 0 : k.getElementById(`edit-textarea-${p}`);
+        if (!v || !p) return;
+        const C = v.value.trim();
+        C && await this.handleSaveEdit(p, C);
       });
-    }), this.shadowRoot.querySelectorAll(".btn-cancel-edit").forEach((l) => {
-      l.addEventListener("click", () => {
+    }), this.shadowRoot.querySelectorAll(".btn-cancel-edit").forEach((c) => {
+      c.addEventListener("click", () => {
         this._editingId = null, this.render();
       });
-    }), this.shadowRoot.querySelectorAll(".btn-delete").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-comment-id");
-        if (!h) return;
-        const m = this.currentLang === "pt" ? "Tem certeza que deseja excluir esta nota?" : "Are you sure you want to delete this note?";
-        confirm(m) && await this.handleDelete(h);
+    }), this.shadowRoot.querySelectorAll(".btn-delete").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-comment-id");
+        if (!p) return;
+        const v = this.currentLang === "pt" ? "Tem certeza que deseja excluir esta nota?" : "Are you sure you want to delete this note?";
+        confirm(v) && await this.handleDelete(p);
       });
-    }), this.shadowRoot.querySelectorAll(".btn-mod-restrict-media").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-user");
-        if (!h) return;
-        const m = this.currentLang === "pt" ? `Deseja realmente remover a permissão de mídia de @${h}?` : this.currentLang === "es" ? `¿Deseas quitar el permiso de medios a @${h}?` : `Are you sure you want to restrict media for @${h}?`;
-        confirm(m) && (this._openMenuId = null, this.render(), await this.handleSetModeration(h, "restrict_media"));
+    }), this.shadowRoot.querySelectorAll(".btn-mod-restrict-media").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-user");
+        if (!p) return;
+        const v = this.currentLang === "pt" ? `Deseja realmente remover a permissão de mídia de @${p}?` : this.currentLang === "es" ? `¿Deseas quitar el permiso de medios a @${p}?` : `Are you sure you want to restrict media for @${p}?`;
+        confirm(v) && (this._openMenuId = null, this.render(), await this.handleSetModeration(p, "restrict_media"));
       });
-    }), this.shadowRoot.querySelectorAll(".btn-mod-ban").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-user");
-        if (!h) return;
-        const m = this.currentLang === "pt" ? `Deseja realmente banir o usuário @${h} dos comentários?` : this.currentLang === "es" ? `¿Deseas bloquear al usuario @${h} de los comentarios?` : `Are you sure you want to ban @${h} from commenting?`;
-        confirm(m) && (this._openMenuId = null, this.render(), await this.handleSetModeration(h, "ban"));
+    }), this.shadowRoot.querySelectorAll(".btn-mod-ban").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-user");
+        if (!p) return;
+        const v = this.currentLang === "pt" ? `Deseja realmente banir o usuário @${p} dos comentários?` : this.currentLang === "es" ? `¿Deseas bloquear al usuario @${p} de los comentarios?` : `Are you sure you want to ban @${p} from commenting?`;
+        confirm(v) && (this._openMenuId = null, this.render(), await this.handleSetModeration(p, "ban"));
       });
     });
-    const ve = this.shadowRoot.getElementById("sl-mod-refresh");
-    ve && ve.addEventListener("click", async (l) => {
-      l.stopPropagation(), await this.loadModerationList();
+    const te = this.shadowRoot.getElementById("sl-mod-refresh");
+    te && te.addEventListener("click", async (c) => {
+      c.stopPropagation(), await this.loadModerationList();
     });
-    const xe = this.shadowRoot.getElementById("sl-mod-toggle-collapse");
-    xe && xe.addEventListener("click", (l) => {
-      l.stopPropagation(), this._isModerationCollapsed = !this._isModerationCollapsed;
+    const oe = this.shadowRoot.getElementById("sl-mod-toggle-collapse");
+    oe && oe.addEventListener("click", (c) => {
+      c.stopPropagation(), this._isModerationCollapsed = !this._isModerationCollapsed;
       try {
         localStorage.setItem("sl_mod_collapsed", String(this._isModerationCollapsed));
       } catch {
       }
       this.render();
     });
-    const ye = this.shadowRoot.getElementById("sl-mod-pill-ban");
-    ye && ye.addEventListener("click", (l) => {
-      l.stopPropagation(), this._expandedModCategory = this._expandedModCategory === "ban" ? null : "ban", this.render();
+    const se = this.shadowRoot.getElementById("sl-mod-pill-ban");
+    se && se.addEventListener("click", (c) => {
+      c.stopPropagation(), this._expandedModCategory = this._expandedModCategory === "ban" ? null : "ban", this.render();
     });
-    const we = this.shadowRoot.getElementById("sl-mod-pill-media");
-    if (we && we.addEventListener("click", (l) => {
-      l.stopPropagation(), this._expandedModCategory = this._expandedModCategory === "media" ? null : "media", this.render();
-    }), this.shadowRoot.querySelectorAll(".sl-mod-chip-remove").forEach((l) => {
-      l.addEventListener("click", async (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-user");
-        h && await this.handleRemoveModeration(h);
+    const re = this.shadowRoot.getElementById("sl-mod-pill-media");
+    if (re && re.addEventListener("click", (c) => {
+      c.stopPropagation(), this._expandedModCategory = this._expandedModCategory === "media" ? null : "media", this.render();
+    }), this.shadowRoot.querySelectorAll(".sl-mod-chip-remove").forEach((c) => {
+      c.addEventListener("click", async (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-user");
+        p && await this.handleRemoveModeration(p);
       });
-    }), this.shadowRoot.querySelectorAll(".btn-copy-link").forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.stopPropagation();
-        const h = g.currentTarget.getAttribute("data-comment-id"), m = `${window.location.href.split("#")[0]}#comment-${h}`;
-        navigator.clipboard.writeText(m).then(() => {
+    }), this.shadowRoot.querySelectorAll(".btn-copy-link").forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.stopPropagation();
+        const p = m.currentTarget.getAttribute("data-comment-id"), v = `${window.location.href.split("#")[0]}#comment-${p}`;
+        navigator.clipboard.writeText(v).then(() => {
           alert(
             this.currentLang === "pt" ? "Link copiado para a área de transferência!" : "Link copied to clipboard!"
           );
@@ -6359,57 +6563,57 @@ ${i}
       });
     }), this.shadowRoot.querySelectorAll(
       ".sl-card-body img:not(.sl-emoji-inline), .sl-preview-area img:not(.sl-emoji-inline)"
-    ).forEach((l) => {
-      l.addEventListener("click", (g) => {
-        g.preventDefault(), g.stopPropagation();
-        const w = l.getAttribute("src") || "", h = l.getAttribute("alt") || "";
-        w && this.openLightbox(w, h);
+    ).forEach((c) => {
+      c.addEventListener("click", (m) => {
+        m.preventDefault(), m.stopPropagation();
+        const _ = c.getAttribute("src") || "", p = c.getAttribute("alt") || "";
+        _ && this.openLightbox(_, p);
       });
     }), this._lightboxOpen) {
-      const l = this.shadowRoot.getElementById("sl-lightbox-stage"), g = this.shadowRoot.getElementById("sl-lightbox-img"), w = this.shadowRoot.getElementById("sl-lightbox-close"), h = this.shadowRoot.getElementById("sl-lightbox-zoom-in"), m = this.shadowRoot.getElementById("sl-lightbox-zoom-out"), E = this.shadowRoot.getElementById("sl-lightbox-reset");
-      w && w.addEventListener("click", (x) => {
-        x.stopPropagation(), this.closeLightbox();
-      }), h && h.addEventListener("click", (x) => {
-        x.stopPropagation(), this.setLightboxZoom(this._lightboxScale + 0.3);
-      }), m && m.addEventListener("click", (x) => {
-        x.stopPropagation(), this.setLightboxZoom(this._lightboxScale - 0.3);
-      }), E && E.addEventListener("click", (x) => {
-        x.stopPropagation(), this.resetLightboxTransform();
-      }), l && (l.addEventListener("click", (x) => {
-        x.target === l && this.closeLightbox();
-      }), l.addEventListener(
+      const c = this.shadowRoot.getElementById("sl-lightbox-stage"), m = this.shadowRoot.getElementById("sl-lightbox-img"), _ = this.shadowRoot.getElementById("sl-lightbox-close"), p = this.shadowRoot.getElementById("sl-lightbox-zoom-in"), v = this.shadowRoot.getElementById("sl-lightbox-zoom-out"), C = this.shadowRoot.getElementById("sl-lightbox-reset");
+      _ && _.addEventListener("click", (k) => {
+        k.stopPropagation(), this.closeLightbox();
+      }), p && p.addEventListener("click", (k) => {
+        k.stopPropagation(), this.setLightboxZoom(this._lightboxScale + 0.3);
+      }), v && v.addEventListener("click", (k) => {
+        k.stopPropagation(), this.setLightboxZoom(this._lightboxScale - 0.3);
+      }), C && C.addEventListener("click", (k) => {
+        k.stopPropagation(), this.resetLightboxTransform();
+      }), c && (c.addEventListener("click", (k) => {
+        k.target === c && this.closeLightbox();
+      }), c.addEventListener(
         "wheel",
-        (x) => {
-          x.preventDefault();
-          const O = x.deltaY < 0 ? 0.25 : -0.25;
-          this.setLightboxZoom(this._lightboxScale + O);
+        (k) => {
+          k.preventDefault();
+          const U = k.deltaY < 0 ? 0.25 : -0.25;
+          this.setLightboxZoom(this._lightboxScale + U);
         },
         { passive: !1 }
-      )), g && (g.addEventListener("dblclick", (x) => {
-        x.stopPropagation(), this._lightboxScale > 1.2 ? this.resetLightboxTransform() : this.setLightboxZoom(2);
-      }), g.addEventListener("mousedown", (x) => {
-        if (x.button !== 0) return;
-        x.preventDefault(), this._isDraggingImage = !0, this._dragStartX = x.clientX, this._dragStartY = x.clientY, this._dragStartTx = this._lightboxTranslateX, this._dragStartTy = this._lightboxTranslateY, this.updateLightboxTransform(!0), this._lightboxDragController && this._lightboxDragController.abort(), this._lightboxDragController = new AbortController();
-        const { signal: O } = this._lightboxDragController, C = (H) => {
+      )), m && (m.addEventListener("dblclick", (k) => {
+        k.stopPropagation(), this._lightboxScale > 1.2 ? this.resetLightboxTransform() : this.setLightboxZoom(2);
+      }), m.addEventListener("mousedown", (k) => {
+        if (k.button !== 0) return;
+        k.preventDefault(), this._isDraggingImage = !0, this._dragStartX = k.clientX, this._dragStartY = k.clientY, this._dragStartTx = this._lightboxTranslateX, this._dragStartTy = this._lightboxTranslateY, this.updateLightboxTransform(!0), this._lightboxDragController && this._lightboxDragController.abort(), this._lightboxDragController = new AbortController();
+        const { signal: U } = this._lightboxDragController, S = (N) => {
           if (!this._isDraggingImage) return;
-          const Y = H.clientX - this._dragStartX, W = H.clientY - this._dragStartY;
-          this._lightboxTranslateX = this._dragStartTx + Y, this._lightboxTranslateY = this._dragStartTy + W, this.updateLightboxTransform(!0);
-        }, P = () => {
+          const q = N.clientX - this._dragStartX, W = N.clientY - this._dragStartY;
+          this._lightboxTranslateX = this._dragStartTx + q, this._lightboxTranslateY = this._dragStartTy + W, this.updateLightboxTransform(!0);
+        }, B = () => {
           this._isDraggingImage = !1, this.updateLightboxTransform(!1), this._lightboxDragController && (this._lightboxDragController.abort(), this._lightboxDragController = null);
         };
-        window.addEventListener("mousemove", C, { signal: O }), window.addEventListener("mouseup", P, { signal: O });
-      }), g.addEventListener("touchstart", (x) => {
-        if (x.touches.length === 1) {
-          const O = x.touches[0];
-          this._isDraggingImage = !0, this._dragStartX = O.clientX, this._dragStartY = O.clientY, this._dragStartTx = this._lightboxTranslateX, this._dragStartTy = this._lightboxTranslateY, this.updateLightboxTransform(!0), this._lightboxDragController && this._lightboxDragController.abort(), this._lightboxDragController = new AbortController();
-          const { signal: C } = this._lightboxDragController, P = (Y) => {
-            if (!this._isDraggingImage || Y.touches.length !== 1) return;
-            const W = Y.touches[0], Z = W.clientX - this._dragStartX, be = W.clientY - this._dragStartY;
-            this._lightboxTranslateX = this._dragStartTx + Z, this._lightboxTranslateY = this._dragStartTy + be, this.updateLightboxTransform(!0);
-          }, H = () => {
+        window.addEventListener("mousemove", S, { signal: U }), window.addEventListener("mouseup", B, { signal: U });
+      }), m.addEventListener("touchstart", (k) => {
+        if (k.touches.length === 1) {
+          const U = k.touches[0];
+          this._isDraggingImage = !0, this._dragStartX = U.clientX, this._dragStartY = U.clientY, this._dragStartTx = this._lightboxTranslateX, this._dragStartTy = this._lightboxTranslateY, this.updateLightboxTransform(!0), this._lightboxDragController && this._lightboxDragController.abort(), this._lightboxDragController = new AbortController();
+          const { signal: S } = this._lightboxDragController, B = (q) => {
+            if (!this._isDraggingImage || q.touches.length !== 1) return;
+            const W = q.touches[0], X = W.clientX - this._dragStartX, we = W.clientY - this._dragStartY;
+            this._lightboxTranslateX = this._dragStartTx + X, this._lightboxTranslateY = this._dragStartTy + we, this.updateLightboxTransform(!0);
+          }, N = () => {
             this._isDraggingImage = !1, this.updateLightboxTransform(!1), this._lightboxDragController && (this._lightboxDragController.abort(), this._lightboxDragController = null);
           };
-          window.addEventListener("touchmove", P, { passive: !0, signal: C }), window.addEventListener("touchend", H, { signal: C });
+          window.addEventListener("touchmove", B, { passive: !0, signal: S }), window.addEventListener("touchend", N, { signal: S });
         }
       }, { passive: !0 }));
     }
@@ -6423,139 +6627,140 @@ ${i}
     if (!this.shadowRoot) return;
     this.shadowRoot.querySelectorAll(
       ".sl-card-body pre, .sl-preview-area pre"
-    ).forEach((u) => {
-      var V;
-      if (u.closest(".sl-code-block")) return;
-      const _ = u.querySelector("code") || u, y = _.textContent || "";
-      if (!y.trim()) return;
-      let k = "code";
-      const $ = u.closest('[class*="highlight-source-"]');
-      if ($) {
-        const D = $.className.match(/highlight-source-([a-zA-Z0-9_-]+)/);
-        D && D[1] && (k = D[1]);
-      } else if (u.getAttribute("lang"))
-        k = u.getAttribute("lang") || "code";
-      else if (_.className) {
-        const D = _.className.match(/(?:language|lang)-([a-zA-Z0-9_-]+)/);
-        D && D[1] && (k = D[1]);
+    ).forEach((g) => {
+      var Z;
+      if (g.closest(".sl-code-block")) return;
+      const $ = g.querySelector("code") || g, x = $.textContent || "";
+      if (!x.trim()) return;
+      let E = "code";
+      const w = g.closest('[class*="highlight-source-"]');
+      if (w) {
+        const O = w.className.match(/highlight-source-([a-zA-Z0-9_-]+)/);
+        O && O[1] && (E = O[1]);
+      } else if (g.getAttribute("lang"))
+        E = g.getAttribute("lang") || "code";
+      else if ($.className) {
+        const O = $.className.match(/(?:language|lang)-([a-zA-Z0-9_-]+)/);
+        O && O[1] && (E = O[1]);
       }
-      const v = y.split(/\r?\n/), I = v.length > 20, B = this.currentLang === "pt", U = B ? "Copiar" : "Copy", F = B ? "Copiar código" : "Copy code", G = B ? "Rolar para cima" : "Scroll up", A = B ? "Rolar para baixo" : "Scroll down", j = I ? `${k} · ${v.length} ${B ? "linhas" : "lines"}` : k, T = document.createElement("div");
-      T.className = `sl-code-block ${I ? "sl-code-block-long sl-collapsed" : ""}`, T.setAttribute("data-lang", k);
-      const q = document.createElement("div");
-      if (q.className = "sl-code-header", q.innerHTML = `
+      E = Ae(E);
+      const b = x.split(/\r?\n/), A = b.length > 20, R = this.currentLang === "pt", H = R ? "Copiar" : "Copy", D = R ? "Copiar código" : "Copy code", K = R ? "Rolar para cima" : "Scroll up", M = R ? "Rolar para baixo" : "Scroll down", j = A ? `${E} · ${b.length} ${R ? "linhas" : "lines"}` : E, I = document.createElement("div");
+      I.className = `sl-code-block ${A ? "sl-code-block-long sl-collapsed" : ""}`, I.setAttribute("data-lang", E);
+      const F = document.createElement("div");
+      if (F.className = "sl-code-header", F.innerHTML = `
         <span class="sl-code-badge">${j}</span>
-        <button type="button" class="sl-code-copy-btn" title="${F}" aria-label="${F}">
+        <button type="button" class="sl-code-copy-btn" title="${D}" aria-label="${D}">
           <svg class="sl-copy-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
             <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path>
             <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path>
           </svg>
-          <span class="sl-copy-text">${U}</span>
+          <span class="sl-copy-text">${H}</span>
         </button>
-      `, _.querySelector(".sl-code-line") || (_.innerHTML = v.map((D, K) => {
-        const ee = D.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        return `<span class="sl-code-line"><span class="sl-line-num">${K + 1}</span><span class="sl-line-code">${ee || " "}</span></span>`;
-      }).join("")), (V = u.parentNode) == null || V.insertBefore(T, u), T.appendChild(q), T.appendChild(u), u.classList.add("sl-code-pre"), _.classList.add("sl-code-body"), I && !this._hideCodeScroll) {
-        const D = document.createElement("div");
-        D.className = "sl-code-scroll-controls", D.setAttribute("aria-label", B ? "Navegação do código" : "Code navigation"), D.innerHTML = `
-          <button type="button" class="sl-code-scroll-btn sl-scroll-up" title="${G}" aria-label="${G}">
+      `, $.querySelector(".sl-code-line") || ($.innerHTML = b.map((O, Q) => {
+        const he = O.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<span class="sl-code-line"><span class="sl-line-num">${Q + 1}</span><span class="sl-line-code">${he || " "}</span></span>`;
+      }).join("")), (Z = g.parentNode) == null || Z.insertBefore(I, g), I.appendChild(F), I.appendChild(g), g.classList.add("sl-code-pre"), $.classList.add("sl-code-body"), A && !this._hideCodeScroll) {
+        const O = document.createElement("div");
+        O.className = "sl-code-scroll-controls", O.setAttribute("aria-label", R ? "Navegação do código" : "Code navigation"), O.innerHTML = `
+          <button type="button" class="sl-code-scroll-btn sl-scroll-up" title="${K}" aria-label="${K}">
             <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
               <path d="M8 3.5a.75.75 0 0 1 .53.22l4.5 4.5a.75.75 0 0 1-1.06 1.06L8 5.31 4.03 9.28a.75.75 0 0 1-1.06-1.06l4.5-4.5A.75.75 0 0 1 8 3.5Z"/>
             </svg>
           </button>
-          <button type="button" class="sl-code-scroll-btn sl-scroll-down" title="${A}" aria-label="${A}">
+          <button type="button" class="sl-code-scroll-btn sl-scroll-down" title="${M}" aria-label="${M}">
             <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
               <path d="M8 12.5a.75.75 0 0 1-.53-.22l-4.5-4.5a.75.75 0 0 1 1.06-1.06L8 10.69l3.97-3.97a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-.53.22Z"/>
             </svg>
           </button>
-        `, T.appendChild(D);
-        const K = document.createElement("div");
-        K.className = "sl-code-expand-bar", K.innerHTML = `
-          <button type="button" class="sl-code-expand-btn" data-lines="${v.length}">
+        `, I.appendChild(O);
+        const Q = document.createElement("div");
+        Q.className = "sl-code-expand-bar", Q.innerHTML = `
+          <button type="button" class="sl-code-expand-btn" data-lines="${b.length}">
             <span>↕</span>
-            <span class="sl-expand-text">${B ? `Mostrar todas as ${v.length} linhas` : `Show all ${v.length} lines`}</span>
+            <span class="sl-expand-text">${R ? `Mostrar todas as ${b.length} linhas` : `Show all ${b.length} lines`}</span>
           </button>
-        `, T.appendChild(K);
+        `, I.appendChild(Q);
       }
-    }), this.shadowRoot.querySelectorAll(".sl-code-copy-btn").forEach((u) => {
-      u.addEventListener("click", async (_) => {
-        _.stopPropagation();
-        const y = u.closest(".sl-code-block");
-        if (!y) return;
-        const k = y.querySelectorAll(".sl-line-code");
-        let $ = "";
-        if (k.length > 0)
-          $ = Array.from(k).map((v) => v.textContent || "").join(`
+    }), this.shadowRoot.querySelectorAll(".sl-code-copy-btn").forEach((g) => {
+      g.addEventListener("click", async ($) => {
+        $.stopPropagation();
+        const x = g.closest(".sl-code-block");
+        if (!x) return;
+        const E = x.querySelectorAll(".sl-line-code");
+        let w = "";
+        if (E.length > 0)
+          w = Array.from(E).map((b) => b.textContent || "").join(`
 `);
         else {
-          const v = y.querySelector("pre");
-          $ = (v == null ? void 0 : v.textContent) || "";
+          const b = x.querySelector("pre");
+          w = (b == null ? void 0 : b.textContent) || "";
         }
         try {
-          await navigator.clipboard.writeText($);
-          const v = u.querySelector(".sl-copy-text"), I = v ? v.textContent : "";
-          u.classList.add("sl-copied"), v && (v.textContent = this.currentLang === "pt" ? "Copiado!" : "Copied!"), setTimeout(() => {
-            u.classList.remove("sl-copied"), v && I && (v.textContent = I);
+          await navigator.clipboard.writeText(w);
+          const b = g.querySelector(".sl-copy-text"), A = b ? b.textContent : "";
+          g.classList.add("sl-copied"), b && (b.textContent = this.currentLang === "pt" ? "Copiado!" : "Copied!"), setTimeout(() => {
+            g.classList.remove("sl-copied"), b && A && (b.textContent = A);
           }, 2e3);
         } catch {
         }
       });
-    }), this.shadowRoot.querySelectorAll(".sl-code-scroll-btn").forEach((u) => {
-      u.addEventListener("click", (_) => {
-        _.stopPropagation();
-        const y = u.closest(".sl-code-block"), k = y == null ? void 0 : y.querySelector(".sl-code-pre");
-        if (!k) return;
-        const $ = u.classList.contains("sl-scroll-down");
-        k.scrollBy({ top: $ ? 160 : -160, behavior: "smooth" });
+    }), this.shadowRoot.querySelectorAll(".sl-code-scroll-btn").forEach((g) => {
+      g.addEventListener("click", ($) => {
+        $.stopPropagation();
+        const x = g.closest(".sl-code-block"), E = x == null ? void 0 : x.querySelector(".sl-code-pre");
+        if (!E) return;
+        const w = g.classList.contains("sl-scroll-down");
+        E.scrollBy({ top: w ? 160 : -160, behavior: "smooth" });
       });
-    }), this.shadowRoot.querySelectorAll(".sl-code-block-long").forEach((u) => {
-      const _ = u.querySelector(".sl-code-pre"), y = u.querySelector(".sl-scroll-up"), k = u.querySelector(".sl-scroll-down");
-      if (!_ || !y || !k) return;
-      const $ = () => {
-        const v = _.scrollTop <= 2, I = _.scrollTop + _.clientHeight >= _.scrollHeight - 4;
-        y.classList.toggle("sl-disabled", v), k.classList.toggle("sl-disabled", I);
+    }), this.shadowRoot.querySelectorAll(".sl-code-block-long").forEach((g) => {
+      const $ = g.querySelector(".sl-code-pre"), x = g.querySelector(".sl-scroll-up"), E = g.querySelector(".sl-scroll-down");
+      if (!$ || !x || !E) return;
+      const w = () => {
+        const b = $.scrollTop <= 2, A = $.scrollTop + $.clientHeight >= $.scrollHeight - 4;
+        x.classList.toggle("sl-disabled", b), E.classList.toggle("sl-disabled", A);
       };
-      _.addEventListener("scroll", $, { passive: !0 }), $();
-    }), this.shadowRoot.querySelectorAll(".sl-code-expand-btn").forEach((u) => {
-      u.addEventListener("click", (_) => {
-        _.stopPropagation();
-        const y = u.closest(".sl-code-block-long");
-        if (!y) return;
-        const k = y.classList.contains("sl-collapsed"), $ = u.getAttribute("data-lines") || "", v = u.querySelector(".sl-expand-text"), I = this.currentLang === "pt";
-        k ? (y.classList.remove("sl-collapsed"), y.classList.add("sl-expanded"), v && (v.textContent = I ? "Minimizar código" : "Collapse code")) : (y.classList.remove("sl-expanded"), y.classList.add("sl-collapsed"), v && (v.textContent = I ? `Mostrar todas as ${$} linhas` : `Show all ${$} lines`), y.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      $.addEventListener("scroll", w, { passive: !0 }), w();
+    }), this.shadowRoot.querySelectorAll(".sl-code-expand-btn").forEach((g) => {
+      g.addEventListener("click", ($) => {
+        $.stopPropagation();
+        const x = g.closest(".sl-code-block-long");
+        if (!x) return;
+        const E = x.classList.contains("sl-collapsed"), w = g.getAttribute("data-lines") || "", b = g.querySelector(".sl-expand-text"), A = this.currentLang === "pt";
+        E ? (x.classList.remove("sl-collapsed"), x.classList.add("sl-expanded"), b && (b.textContent = A ? "Minimizar código" : "Collapse code")) : (x.classList.remove("sl-expanded"), x.classList.add("sl-collapsed"), b && (b.textContent = A ? `Mostrar todas as ${w} linhas` : `Show all ${w} lines`), x.scrollIntoView({ behavior: "smooth", block: "nearest" }));
       });
-    }), this.shadowRoot.querySelectorAll(".sl-page-btn[data-page]").forEach((u) => {
-      u.addEventListener("click", (_) => {
-        const k = _.currentTarget.getAttribute("data-page");
-        if (!k) return;
-        const $ = parseInt(k, 10);
-        $ !== this._currentPage && (this._currentPage = $, this.render(), this.scrollListToTop());
+    }), this.shadowRoot.querySelectorAll(".sl-page-btn[data-page]").forEach((g) => {
+      g.addEventListener("click", ($) => {
+        const E = $.currentTarget.getAttribute("data-page");
+        if (!E) return;
+        const w = parseInt(E, 10);
+        w !== this._currentPage && (this._currentPage = w, this.render(), this.scrollListToTop());
       });
     });
     const a = this.shadowRoot.querySelector(".btn-prev-page");
     a && a.addEventListener("click", () => {
       this._currentPage > 1 && (this._currentPage--, this.render(), this.scrollListToTop());
     });
-    const c = this.shadowRoot.querySelector(".btn-next-page");
-    c && c.addEventListener("click", () => {
-      const u = Math.ceil(this.getFilteredComments().length / this._pageSize);
-      this._currentPage < u && (this._currentPage++, this.render(), this.scrollListToTop());
+    const l = this.shadowRoot.querySelector(".btn-next-page");
+    l && l.addEventListener("click", () => {
+      const g = Math.ceil(this.getFilteredComments().length / this._pageSize);
+      this._currentPage < g && (this._currentPage++, this.render(), this.scrollListToTop());
     });
     const n = this.shadowRoot.getElementById("sl-search-input");
-    n && (n.addEventListener("input", (u) => {
-      var k;
-      const _ = u.target.value;
-      this._searchQuery = _, this._currentPage = 1, this.render();
-      const y = (k = this.shadowRoot) == null ? void 0 : k.getElementById("sl-search-input");
-      if (y) {
-        y.focus();
-        const $ = y.value.length;
-        y.setSelectionRange($, $);
+    n && (n.addEventListener("input", (g) => {
+      var E;
+      const $ = g.target.value;
+      this._searchQuery = $, this._currentPage = 1, this.render();
+      const x = (E = this.shadowRoot) == null ? void 0 : E.getElementById("sl-search-input");
+      if (x) {
+        x.focus();
+        const w = x.value.length;
+        x.setSelectionRange(w, w);
       }
-    }), n.addEventListener("keydown", (u) => {
-      u.key === "Escape" && (this._searchQuery = "", this._currentPage = 1, this.render());
+    }), n.addEventListener("keydown", (g) => {
+      g.key === "Escape" && (this._searchQuery = "", this._currentPage = 1, this.render());
     }));
-    const p = this.shadowRoot.getElementById("sl-search-clear");
-    p && p.addEventListener("click", () => {
+    const u = this.shadowRoot.getElementById("sl-search-clear");
+    u && u.addEventListener("click", () => {
       this._searchQuery = "", this._currentPage = 1, this.render();
     });
     const L = this.shadowRoot.querySelector(".sl-search-banner-clear");
@@ -6580,39 +6785,42 @@ ${i}
     if (this._brokerClient && this._authToken)
       try {
         if (!this._discussionId && this._repositoryId && this._categoryId) {
-          const s = this._title.trim() || (typeof document < "u" ? document.title.replace(/\s*[-|·].*$/, "").trim() : "") || this.getCurrentTerm(), r = typeof window < "u" ? window.location.href : "", i = r ? `Discussão para o artigo: **[${s}](${r})**
+          const r = this._title.trim() || (typeof document < "u" ? document.title.replace(/\s*[-|·].*$/, "").trim() : "") || this.getCurrentTerm(), s = typeof window < "u" ? window.location.href : "", i = s ? `Discussão para o artigo: **[${r}](${s})**
 
 _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-rez/scatterleaf)._` : void 0, a = await this._brokerClient.createDiscussion(
             this._repositoryId,
             this._categoryId,
-            s,
+            r,
             i
           );
           this._discussionId = a.id;
         }
         if (this._discussionId) {
-          const s = await this._brokerClient.addComment(
+          const r = await this._brokerClient.addComment(
             this._discussionId,
             e,
             void 0,
             this._repo
-          ), r = {
-            id: s.id,
+          ), s = {
+            id: r.id,
             author: {
-              login: s.author.login,
-              avatarUrl: s.author.avatarUrl,
-              url: s.author.url,
+              login: r.author.login,
+              avatarUrl: ee(
+                r.author.avatarUrl,
+                "https://avatars.githubusercontent.com/u/10137?v=4"
+              ),
+              url: ee(r.author.url, "https://github.com"),
               isAuthor: !0
             },
-            body: s.body,
-            bodyHtml: s.bodyHTML,
+            body: r.body,
+            bodyHtml: r.bodyHTML,
             createdAt: this.currentLang === "pt" ? "agora mesmo" : "just now",
             originalLang: this.detectTextLanguage(e),
             reactions: [],
             replies: []
           };
-          this._comments.unshift(r), this._currentPage = 1, this._composerText = "", this._activeTab = "write", this.render(), setTimeout(() => {
-            const i = this._comments.findIndex((a) => a.id === r.id);
+          this._comments.unshift(s), this._currentPage = 1, this._composerText = "", this._activeTab = "write", this.render(), setTimeout(() => {
+            const i = this._comments.findIndex((a) => a.id === s.id);
             if (i !== -1) {
               const [a] = this._comments.splice(i, 1);
               this._comments.push(a), this.render();
@@ -6620,13 +6828,13 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
           }, 5e3);
           return;
         }
-      } catch (s) {
-        if (console.error("Falha ao enviar comentário via broker:", s), this.isAuthError(s)) {
+      } catch (r) {
+        if (console.error("Falha ao enviar comentário via broker:", r), this.isAuthError(r)) {
           this.handleExpiredSession(!1);
           return;
         }
         alert(
-          (s == null ? void 0 : s.message) || (this._lang === "pt" ? "Erro ao enviar comentário." : "Failed to post comment.")
+          (r == null ? void 0 : r.message) || (this._lang === "pt" ? "Erro ao enviar comentário." : "Failed to post comment.")
         );
         return;
       }
@@ -6645,10 +6853,10 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
       replies: []
     };
     this._comments.unshift(o), this._currentPage = 1, this._composerText = "", this._activeTab = "write", this.render(), setTimeout(() => {
-      const s = this._comments.findIndex((r) => r.id === o.id);
-      if (s !== -1) {
-        const [r] = this._comments.splice(s, 1);
-        this._comments.push(r), this.render();
+      const r = this._comments.findIndex((s) => s.id === o.id);
+      if (r !== -1) {
+        const [s] = this._comments.splice(r, 1);
+        this._comments.push(s), this.render();
       }
     }, 5e3), this.dispatchEvent(
       new CustomEvent("comment-added", {
@@ -6666,7 +6874,7 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
     };
     if (this._brokerClient && this._authToken && this._discussionId)
       try {
-        const r = await this._brokerClient.addComment(
+        const s = await this._brokerClient.addComment(
           this._discussionId,
           t,
           e,
@@ -6674,15 +6882,18 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
         ), i = this._comments.find((a) => a.id === e);
         if (i) {
           i.replies || (i.replies = []), i.replies.push({
-            id: r.id,
+            id: s.id,
             author: {
-              login: r.author.login,
-              avatarUrl: r.author.avatarUrl,
-              url: r.author.url,
+              login: s.author.login,
+              avatarUrl: ee(
+                s.author.avatarUrl,
+                "https://avatars.githubusercontent.com/u/10137?v=4"
+              ),
+              url: ee(s.author.url, "https://github.com"),
               isAuthor: !1
             },
-            body: r.body,
-            bodyHtml: r.bodyHTML,
+            body: s.body,
+            bodyHtml: s.bodyHTML,
             createdAt: this.currentLang === "pt" ? "agora mesmo" : "just now",
             originalLang: this.detectTextLanguage(t),
             reactions: [],
@@ -6690,20 +6901,20 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
           }), this._expandedThreads.add(e), this._replyingToId = null, this._replyText = "", this.render();
           return;
         }
-      } catch (r) {
-        if (console.error("Falha ao enviar réplica via broker:", r), this.isAuthError(r)) {
+      } catch (s) {
+        if (console.error("Falha ao enviar réplica via broker:", s), this.isAuthError(s)) {
           this.handleExpiredSession(!1);
           return;
         }
         alert(
-          (r == null ? void 0 : r.message) || (this._lang === "pt" ? "Erro ao enviar réplica." : "Failed to post reply.")
+          (s == null ? void 0 : s.message) || (this._lang === "pt" ? "Erro ao enviar réplica." : "Failed to post reply.")
         );
         return;
       }
-    const s = this._comments.find((r) => r.id === e);
-    if (s) {
-      s.replies || (s.replies = []);
-      const r = {
+    const r = this._comments.find((s) => s.id === e);
+    if (r) {
+      r.replies || (r.replies = []);
+      const s = {
         id: `${e}-${Date.now()}`,
         author: {
           login: o.login,
@@ -6717,9 +6928,9 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
         reactions: [],
         parentId: e
       };
-      s.replies.push(r), this._expandedThreads.add(e), this._replyingToId = null, this._replyText = "", this.render(), this.dispatchEvent(
+      r.replies.push(s), this._expandedThreads.add(e), this._replyingToId = null, this._replyText = "", this.render(), this.dispatchEvent(
         new CustomEvent("reply-added", {
-          detail: r,
+          detail: s,
           bubbles: !0,
           composed: !0
         })
@@ -6731,30 +6942,30 @@ _Comentários gerenciados nativamente pelo [ScatterLeaf](https://github.com/rnt-
     if (this._brokerClient && this._authToken)
       try {
         o = await this._brokerClient.updateComment(e, t, this._repo);
-      } catch (r) {
-        if (console.error("Falha ao editar comentário via broker:", r), this.isAuthError(r)) {
+      } catch (s) {
+        if (console.error("Falha ao editar comentário via broker:", s), this.isAuthError(s)) {
           this.handleExpiredSession(!1);
           return;
         }
         alert(
-          (r == null ? void 0 : r.message) || (this._lang === "pt" ? "Não foi possível salvar a edição no GitHub. Verifique sua conexão ou permissões." : "Failed to save edit on GitHub. Please check your connection or permissions.")
+          (s == null ? void 0 : s.message) || (this._lang === "pt" ? "Não foi possível salvar a edição no GitHub. Verifique sua conexão ou permissões." : "Failed to save edit on GitHub. Please check your connection or permissions.")
         );
         return;
       }
-    const s = (r) => {
-      const i = !!(r.isPinned || r.body.includes("<!-- sl:pinned -->") || r.body.includes("<!-- pinned -->")), a = t.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, "");
-      r.body = i ? `<!-- sl:pinned -->
-${a}` : a, r.isEdited = !0, r.bodyHtml = (o == null ? void 0 : o.bodyHTML) || void 0, r.translatedBody = void 0, r.isShowingTranslation = !1;
+    const r = (s) => {
+      const i = !!(s.isPinned || s.body.includes("<!-- sl:pinned -->") || s.body.includes("<!-- pinned -->")), a = t.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, "");
+      s.body = i ? `<!-- sl:pinned -->
+${a}` : a, s.isEdited = !0, s.bodyHtml = (o == null ? void 0 : o.bodyHTML) || void 0, s.translatedBody = void 0, s.isShowingTranslation = !1;
     };
-    for (const r of this._comments) {
-      if (r.id === e) {
-        s(r);
+    for (const s of this._comments) {
+      if (s.id === e) {
+        r(s);
         break;
       }
-      if (r.replies) {
-        const i = r.replies.find((a) => a.id === e);
+      if (s.replies) {
+        const i = s.replies.find((a) => a.id === e);
         if (i) {
-          s(i);
+          r(i);
           break;
         }
       }
@@ -6786,9 +6997,9 @@ ${a}` : a, r.isEdited = !0, r.bodyHtml = (o == null ? void 0 : o.bodyHTML) || vo
   async handleTogglePin(e) {
     const t = this._comments.find((a) => a.id === e);
     if (!t) return;
-    const s = !(!t.parentId && !!(t.isPinned || t.body.includes("<!-- sl:pinned -->") || t.body.includes("<!-- pinned -->"))), r = t.body.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""), i = s ? `<!-- sl:pinned -->
-${r}` : r;
-    if (t.isPinned = s, t.body = i, this._openMenuId = null, this.render(), this._brokerClient && this._authToken)
+    const r = !(!t.parentId && !!(t.isPinned || t.body.includes("<!-- sl:pinned -->") || t.body.includes("<!-- pinned -->"))), s = t.body.replace(/<!--\s*sl:pinned\s*-->\r?\n?/g, "").replace(/<!--\s*pinned\s*-->\r?\n?/g, ""), i = r ? `<!-- sl:pinned -->
+${s}` : s;
+    if (t.isPinned = r, t.body = i, this._openMenuId = null, this.render(), this._brokerClient && this._authToken)
       try {
         const a = await this._brokerClient.updateComment(e, i, this._repo);
         a != null && a.bodyHTML && (t.bodyHtml = a.bodyHTML);
@@ -6807,17 +7018,17 @@ ${r}` : r;
         break;
       }
       if (a.replies) {
-        const c = a.replies.find((n) => n.id === e);
-        if (c) {
-          o = c;
+        const l = a.replies.find((n) => n.id === e);
+        if (l) {
+          o = l;
           break;
         }
       }
     }
     if (!o) return;
     o.reactions || (o.reactions = []);
-    const s = o.reactions.find((a) => a.content === t), i = !!(s != null && s.viewerHasReacted) ? "remove" : "add";
-    if (i === "remove" ? s && (s.count = Math.max(0, s.count - 1), s.viewerHasReacted = !1, s.count === 0 && (o.reactions = o.reactions.filter((a) => a.content !== t))) : s ? (s.count += 1, s.viewerHasReacted = !0) : o.reactions.push({
+    const r = o.reactions.find((a) => a.content === t), i = !!(r != null && r.viewerHasReacted) ? "remove" : "add";
+    if (i === "remove" ? r && (r.count = Math.max(0, r.count - 1), r.viewerHasReacted = !1, r.count === 0 && (o.reactions = o.reactions.filter((a) => a.content !== t))) : r ? (r.count += 1, r.viewerHasReacted = !0) : o.reactions.push({
       content: t,
       count: 1,
       viewerHasReacted: !0
@@ -6826,11 +7037,11 @@ ${r}` : r;
         await this._brokerClient.toggleReaction(e, t, i);
       } catch (a) {
         if (console.error(`Falha ao processar reação (${i}) via broker:`, a), i === "add") {
-          const c = o.reactions.find((n) => n.content === t);
-          c && (c.count = Math.max(0, c.count - 1), c.viewerHasReacted = !1, c.count === 0 && (o.reactions = o.reactions.filter((n) => n.content !== t)));
+          const l = o.reactions.find((n) => n.content === t);
+          l && (l.count = Math.max(0, l.count - 1), l.viewerHasReacted = !1, l.count === 0 && (o.reactions = o.reactions.filter((n) => n.content !== t)));
         } else {
-          const c = o.reactions.find((n) => n.content === t);
-          c ? (c.count += 1, c.viewerHasReacted = !0) : o.reactions.push({ content: t, count: 1, viewerHasReacted: !0 });
+          const l = o.reactions.find((n) => n.content === t);
+          l ? (l.count += 1, l.viewerHasReacted = !0) : o.reactions.push({ content: t, count: 1, viewerHasReacted: !0 });
         }
         if (this.isAuthError(a)) {
           this.handleExpiredSession(!1);
@@ -6840,8 +7051,12 @@ ${r}` : r;
       }
   }
 }
-typeof window < "u" && !customElements.get("scatter-leaf") && customElements.define("scatter-leaf", He);
+typeof window < "u" && !customElements.get("scatter-leaf") && customElements.define("scatter-leaf", ot);
 export {
-  He as ScatterLeaf
+  ot as ScatterLeaf,
+  Y as escapeHtml,
+  Ge as sanitizeBodyHtml,
+  Ae as sanitizeCodeLang,
+  ee as sanitizeSafeHttpsUrl
 };
 //# sourceMappingURL=scatterleaf.js.map
