@@ -112,13 +112,84 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
 
 <script>
   let activeStickyObserver: IntersectionObserver | null = null;
+  let activeLangObserver: MutationObserver | null = null;
+  let activeAudioController: AbortController | null = null;
   let audioPlayerGlobalInitialized = false;
 
+  const AUDIO_LANG_MAP: Record<string, string> = {
+    pt: 'pt-BR',
+    'pt-br': 'pt-BR',
+    'pt-pt': 'pt-PT',
+    en: 'en-US',
+    'en-us': 'en-US',
+    'en-gb': 'en-GB',
+    es: 'es-ES',
+    fr: 'fr-FR',
+    de: 'de-DE',
+    it: 'it-IT',
+    ru: 'ru-RU',
+    ja: 'ja-JP',
+    ko: 'ko-KR',
+    zh: 'zh-CN',
+    'zh-cn': 'zh-CN',
+    'zh-tw': 'zh-TW',
+  };
+
+  function toBcp47Lang(raw: string | undefined | null): string | null {
+    if (!raw) return null;
+    const cleaned = raw.trim();
+    if (!cleaned || cleaned.toLowerCase() === 'auto') return null;
+    const key = cleaned.toLowerCase().replace('_', '-');
+    if (AUDIO_LANG_MAP[key]) return AUDIO_LANG_MAP[key];
+    const base = key.split('-')[0];
+    if (AUDIO_LANG_MAP[base] && !key.includes('-')) return AUDIO_LANG_MAP[base];
+    return cleaned;
+  }
+
+  function getTargetAudioLang(): string {
+    const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+    const comboLang = toBcp47Lang(combo?.value);
+    if (comboLang) return comboLang;
+
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)googtrans=\/[a-z-]+\/([a-z-]+)(?:;|$)/i);
+    const cookieLang = toBcp47Lang(cookieMatch?.[1]);
+    if (cookieLang) return cookieLang;
+
+    return toBcp47Lang(document.documentElement.lang) || 'en-US';
+  }
+
+  function resolveVoiceForLang(synth: SpeechSynthesis, targetLang: string): SpeechSynthesisVoice | null {
+    const voices = synth.getVoices();
+    if (!voices || voices.length === 0) return null;
+
+    const normalized = targetLang.toLowerCase().replace('_', '-');
+    const prefix = normalized.split('-')[0];
+
+    const exactMatches = voices.filter((v) => v.lang.toLowerCase().replace('_', '-') === normalized);
+    if (exactMatches.length > 0) return exactMatches[0];
+
+    const prefixMatches = voices.filter((v) => {
+      const vl = v.lang.toLowerCase().replace('_', '-');
+      return vl === prefix || vl.startsWith(`${prefix}-`);
+    });
+    if (prefixMatches.length > 0) return prefixMatches[0];
+
+    return null;
+  }
+
   function setupAudioPlayer() {
-    // Teardown previous observer if present
+    // Teardown previous observers & listeners if present
     if (activeStickyObserver) {
       activeStickyObserver.disconnect();
       activeStickyObserver = null;
+    }
+    if (activeLangObserver) {
+      activeLangObserver.disconnect();
+      activeLangObserver = null;
+    }
+    if (activeAudioController) {
+      activeAudioController.abort();
+      activeAudioController = null;
     }
 
     const root = document.getElementById('audio-player-root');
@@ -191,13 +262,18 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       return;
     }
 
-    const parts = textNodes.map((el) => (el.innerText || el.textContent || '').trim());
-    const totalWords = parts.reduce((acc, text) => acc + text.split(/\s+/).filter(Boolean).length, 0);
+    const totalWords = textNodes.reduce((acc, el) => {
+      const txt = (el.innerText || el.textContent || '').trim();
+      return acc + txt.split(/\s+/).filter(Boolean).length;
+    }, 0);
     const estMin = Math.max(1, Math.ceil(totalWords / 140)); // ~140 words/min speech rate
 
     if (estimateLabel) {
-      estimateLabel.textContent = `~${estMin} min narration (${parts.length} parts)`;
+      estimateLabel.textContent = `~${estMin} min narration (${textNodes.length} parts)`;
     }
+
+    activeAudioController = new AbortController();
+    const { signal } = activeAudioController;
 
     let currentIndex = 0;
     let isPlaying = false;
@@ -206,10 +282,16 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
     let currentRateIdx = 0;
     let synth = window.speechSynthesis;
     let userToggledWhileSticky = false;
+    let langSyncTimer: number | undefined;
 
-    // Detect language
-    const pageLang = document.documentElement.lang || 'en';
-    const targetLang = pageLang.startsWith('pt') ? 'pt-BR' : 'en-US';
+    // Pre-warm voices list for Chromium Web Speech API
+    synth.getVoices();
+
+    function getLiveNodeText(idx: number): string {
+      const el = textNodes[idx];
+      if (!el) return '';
+      return (el.innerText || el.textContent || '').trim();
+    }
 
     function setExpanded(expanded: boolean) {
       if (expanded) {
@@ -225,40 +307,46 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       }
     }
 
-    toggleBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      const isCurrentlyExpanded = root?.classList.contains('is-expanded');
-      if (root?.classList.contains('is-sticky')) {
-        userToggledWhileSticky = true;
-      }
-      if (!isCurrentlyExpanded) {
-        root?.classList.add('is-active-player');
-      }
-      setExpanded(!isCurrentlyExpanded);
-    });
+    toggleBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        const isCurrentlyExpanded = root?.classList.contains('is-expanded');
+        if (root?.classList.contains('is-sticky')) {
+          userToggledWhileSticky = true;
+        }
+        if (!isCurrentlyExpanded) {
+          root?.classList.add('is-active-player');
+        }
+        setExpanded(!isCurrentlyExpanded);
+      },
+      { signal }
+    );
 
     function updateProgress() {
-      const pct = parts.length ? Math.round(((currentIndex + 1) / parts.length) * 100) : 0;
+      const total = textNodes.length;
+      const targetLang = getTargetAudioLang();
+      const pct = total ? Math.round(((currentIndex + 1) / total) * 100) : 0;
       if (progressFill) progressFill.style.width = `${pct}%`;
 
       const currentEl = textNodes[currentIndex];
-      let label = `Part ${currentIndex + 1} of ${parts.length}`;
+      let label = `Part ${currentIndex + 1} of ${total}`;
       if (currentEl) {
         if (currentEl.tagName === 'H1') {
           label = targetLang.startsWith('pt')
-            ? `Título (${currentIndex + 1} de ${parts.length})`
-            : `Title (${currentIndex + 1} of ${parts.length})`;
+            ? `Título (${currentIndex + 1} de ${total})`
+            : `Title (${currentIndex + 1} of ${total})`;
         } else if (
           currentEl.classList.contains('post-description') ||
           currentEl.classList.contains('project-description')
         ) {
           label = targetLang.startsWith('pt')
-            ? `Subtítulo (${currentIndex + 1} de ${parts.length})`
-            : `Subtitle (${currentIndex + 1} of ${parts.length})`;
+            ? `Subtítulo (${currentIndex + 1} de ${total})`
+            : `Subtitle (${currentIndex + 1} of ${total})`;
         } else {
           label = targetLang.startsWith('pt')
-            ? `Parágrafo ${currentIndex + 1} de ${parts.length}`
-            : `Paragraph ${currentIndex + 1} of ${parts.length}`;
+            ? `Parágrafo ${currentIndex + 1} de ${total}`
+            : `Paragraph ${currentIndex + 1} of ${total}`;
         }
       }
 
@@ -266,7 +354,7 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       if (pctLabel) pctLabel.textContent = `${pct}%`;
 
       if (prevBtn) prevBtn.disabled = currentIndex <= 0;
-      if (nextBtn) nextBtn.disabled = currentIndex >= parts.length - 1;
+      if (nextBtn) nextBtn.disabled = currentIndex >= total - 1;
     }
 
     function clearHighlight() {
@@ -288,7 +376,7 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
     }
 
     function playCurrentPart() {
-      if (currentIndex >= parts.length) {
+      if (currentIndex >= textNodes.length) {
         stopPlayback();
         return;
       }
@@ -299,9 +387,19 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       }
 
       synth.cancel();
-      const text = parts[currentIndex];
+      const text = getLiveNodeText(currentIndex);
+      if (!text) {
+        currentIndex++;
+        updateProgress();
+        playCurrentPart();
+        return;
+      }
+
+      const targetLang = getTargetAudioLang();
+      const voice = resolveVoiceForLang(synth, targetLang);
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = targetLang;
+      utterance.lang = voice ? voice.lang : targetLang;
+      if (voice) utterance.voice = voice;
       utterance.rate = rates[currentRateIdx];
 
       utterance.onstart = () => {
@@ -309,12 +407,13 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
         isPaused = false;
         highlightCurrent();
         updateUI();
+        updateProgress();
       };
 
       utterance.onend = () => {
         currentIndex++;
         updateProgress();
-        if (currentIndex < parts.length && isPlaying) {
+        if (currentIndex < textNodes.length && isPlaying) {
           playCurrentPart();
         } else {
           stopPlayback();
@@ -330,12 +429,13 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
     }
 
     function updateUI() {
+      const total = textNodes.length;
       if (isPlaying && !isPaused) {
         iconPlay?.classList.add('hidden');
         iconPause?.classList.remove('hidden');
         if (playText) playText.textContent = 'Pause';
         if (statusBadge) {
-          statusBadge.textContent = parts.length > 0 ? `Playing (${currentIndex + 1}/${parts.length})` : 'Playing...';
+          statusBadge.textContent = total > 0 ? `Playing (${currentIndex + 1}/${total})` : 'Playing...';
         }
         root?.classList.add('is-playing');
         if (stopBtn) stopBtn.disabled = false;
@@ -355,20 +455,24 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       }
     }
 
-    playBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (!isPlaying) {
-        playCurrentPart();
-      } else if (isPaused) {
-        synth.resume();
-        isPaused = false;
-        updateUI();
-      } else {
-        synth.pause();
-        isPaused = true;
-        updateUI();
-      }
-    });
+    playBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        if (!isPlaying) {
+          playCurrentPart();
+        } else if (isPaused) {
+          synth.resume();
+          isPaused = false;
+          updateUI();
+        } else {
+          synth.pause();
+          isPaused = true;
+          updateUI();
+        }
+      },
+      { signal }
+    );
 
     function stopPlayback() {
       synth.cancel();
@@ -382,39 +486,83 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       updateProgress();
     }
 
-    stopBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      stopPlayback();
-    });
+    stopBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        stopPlayback();
+      },
+      { signal }
+    );
 
-    prevBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (currentIndex > 0) {
-        currentIndex--;
+    prevBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateProgress();
+          if (isPlaying) playCurrentPart();
+          else highlightCurrent();
+        }
+      },
+      { signal }
+    );
+
+    nextBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        if (currentIndex < textNodes.length - 1) {
+          currentIndex++;
+          updateProgress();
+          if (isPlaying) playCurrentPart();
+          else highlightCurrent();
+        }
+      },
+      { signal }
+    );
+
+    rateBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        currentRateIdx = (currentRateIdx + 1) % rates.length;
+        const newRate = rates[currentRateIdx];
+        if (rateVal) rateVal.textContent = `${newRate.toFixed(1).replace('.0', '')}x`;
+        if (isPlaying) {
+          playCurrentPart();
+        }
+      },
+      { signal }
+    );
+
+    function scheduleLanguageSync() {
+      window.clearTimeout(langSyncTimer);
+      langSyncTimer = window.setTimeout(() => {
         updateProgress();
-        if (isPlaying) playCurrentPart();
-        else highlightCurrent();
-      }
-    });
+        if (isPlaying && !isPaused) {
+          playCurrentPart();
+        }
+      }, 450);
+    }
 
-    nextBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (currentIndex < parts.length - 1) {
-        currentIndex++;
-        updateProgress();
-        if (isPlaying) playCurrentPart();
-        else highlightCurrent();
-      }
-    });
+    document.addEventListener(
+      'change',
+      (e) => {
+        if ((e.target as HTMLElement | null)?.classList?.contains('goog-te-combo')) {
+          scheduleLanguageSync();
+        }
+      },
+      { signal }
+    );
 
-    rateBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      currentRateIdx = (currentRateIdx + 1) % rates.length;
-      const newRate = rates[currentRateIdx];
-      if (rateVal) rateVal.textContent = `${newRate.toFixed(1).replace('.0', '')}x`;
-      if (isPlaying) {
-        playCurrentPart();
-      }
+    activeLangObserver = new MutationObserver(() => {
+      scheduleLanguageSync();
+    });
+    activeLangObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang', 'class'],
     });
 
     updateProgress();
@@ -464,6 +612,14 @@ const { selector = '.post-content', title = '', label = 'Listen to Article' } = 
       if (activeStickyObserver) {
         activeStickyObserver.disconnect();
         activeStickyObserver = null;
+      }
+      if (activeLangObserver) {
+        activeLangObserver.disconnect();
+        activeLangObserver = null;
+      }
+      if (activeAudioController) {
+        activeAudioController.abort();
+        activeAudioController = null;
       }
     });
   }
