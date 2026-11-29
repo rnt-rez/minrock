@@ -99,7 +99,14 @@ const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
     }
 
     const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
-    const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2[id], article h3[id]'));
+    const tocIds = new Set(
+      tocLinks
+        .map((link) => link.getAttribute('href')?.replace(/^#/, '') || '')
+        .filter(Boolean)
+    );
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2[id], article h3[id]')).filter(
+      (heading) => tocIds.has(heading.id)
+    );
 
     if (!tocLinks.length || !headings.length) return;
 
@@ -124,26 +131,29 @@ const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
     function updateActiveHeading() {
       if (isClickScrolling) return;
 
+      const visibleHeadings = headings.filter((h) => h.getClientRects().length > 0);
+      if (!visibleHeadings.length) return;
+
       const scrollY = window.scrollY;
       const windowHeight = window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
       if (scrollY + windowHeight >= docHeight - 80) {
-        setActive(headings[headings.length - 1].id);
+        setActive(visibleHeadings[visibleHeadings.length - 1].id);
         return;
       }
 
       const activationPoint = Math.max(150, windowHeight * 0.35);
 
-      for (let i = headings.length - 1; i >= 0; i--) {
-        const rect = headings[i].getBoundingClientRect();
+      for (let i = visibleHeadings.length - 1; i >= 0; i--) {
+        const rect = visibleHeadings[i].getBoundingClientRect();
         if (rect.top <= activationPoint) {
-          setActive(headings[i].id);
+          setActive(visibleHeadings[i].id);
           return;
         }
       }
 
-      setActive(headings[0].id);
+      setActive(visibleHeadings[0].id);
     }
 
     function requestScrollSpyUpdate() {
